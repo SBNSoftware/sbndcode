@@ -61,18 +61,23 @@ namespace opdet {
       double CrossTalk;      //probability for producing a signal of 2 PE in response to 1 photon
       double SaturationHigh;     //Saturation in number of p.e.
       double SaturationLow;     //Saturation in number of p.e.
-      double XArapucaVUVEffVis;    //XArapucaVUV efficiency to visible light
-      double XArapucaVUVEffVUV;    //XArapucaVUV efficiency to VUV light
-      double XArapucaVISEff;    //XArapucaVIS efficiency (optical window + cavity)
       double DecayTXArapucaVIS;// Decay time of EJ280 in ns
       std::string ArapucaDataFile; //File containing timing structure for arapucas
       bool ArapucaSinglePEmodel; //Model for single pe response, false for ideal, true for test bench meas
       bool MakeAmpFluctuations;  //Add amplitude fluctuations to the simulation
       double AmpFluctuation; //Model for single pe response, false for ideal, true for test bench meas
 
-      detinfo::LArProperties const* larProp = nullptr; ///< LarProperties service provider.
-      double frequency; ///< Optical-clock frequency
-      double frequency_Daphne; ///< Optical-clock frequency for daphne readouts	
+      int nChannels; //Number of channels in the detector
+
+      std::vector<double> XArapucaVUVEffVis; //[0]=Apsaia-HS, [1]=Apsaia-VE, [2]=Arara
+      std::vector<double> XArapucaVUVEffVUV; //XArapuca VUV efficiency to VUV light (optical window + cavity)
+      std::vector<double> XArapucaVISEff; //XArapucaVIS efficiency (optical window + cavity)
+
+
+      detinfo::LArProperties const* larProp = nullptr; // LarProperties service provider.
+      double frequency; // Optical-clock frequency for Arara and Apsaia readouts	
+      bool UseAraraXA; //Use Arara response for X-Arapuca waveform building
+      bool UseApsaiaXA;//Use Apsaia response for X-Arapuca waveform building
 
       CLHEP::HepRandomEngine* engine = nullptr;
       fhicl::ParameterSet HDOpticalWaveformParams;
@@ -92,7 +97,8 @@ namespace opdet {
                            sim::SimPhotons const& simphotons,
                            std::vector<short unsigned int>& waveform,
                            std::string pdtype,
-                           bool is_daphne,
+                           bool is_Arara,
+                           bool is_Apsaia,
                            double start_time,
                            unsigned n_samples);
     void ConstructWaveformVUVXA(int ch,
@@ -105,7 +111,8 @@ namespace opdet {
                                sim::SimPhotonsLite const& litesimphotons,
                                std::vector<short unsigned int>& waveform,
                                std::string pdtype,
-                               bool is_daphne,
+                               bool is_Arara,
+                               bool is_Apsaia,
                                double start_time,
                                unsigned n_samples);
     void ConstructWaveformLiteVUVXA(int ch,
@@ -121,12 +128,12 @@ namespace opdet {
     const ConfigurationParameters_t fParams;
 
     const double fSampling;        //wave sampling frequency (GHz)
-    const double fSampling_Daphne;        //wave sampling frequency (GHz)
-    const double fXArapucaVUVEffVis; //VUV XArapuca efficiency to visible light
-    const double fXArapucaVUVEffVUV; //VUV XArapuca efficiency to VUV light
-    const double fXArapucaVISEff;
     const double fADCSaturationHigh;
     const double fADCSaturationLow;
+
+    std::vector<double> fXArapucaVUVEffVis; 
+    std::vector<double> fXArapucaVUVEffVUV; 
+    std::vector<double> fXArapucaVISEff;
 
     CLHEP::HepRandomEngine* fEngine; //!< Reference to art-managed random-number engine
     CLHEP::RandFlat fFlatGen;
@@ -136,37 +143,46 @@ namespace opdet {
     std::unique_ptr<CLHEP::RandGeneral> fTimeXArapucaVUV;// histogram for getting the photon time distribution inside the XArapuca VUV box (considering the optical window)
     std::unique_ptr<CLHEP::RandGeneral> fTimeTPB; // histogram for getting the TPB emission time for visible (x)arapucas
 
-    std::vector<double> fWaveformSP; //single photon pulse vector
-    std::vector<double> fWaveformSP_Daphne; //single photon pulse vector
-    std::vector<std::vector<double>> fWaveformSP_Daphne_HD; //single photon pulse vector
-    
+    std::vector<std::vector<double>> fWaveformSP_Apsaia; //single photon pulse vector
+    std::vector<std::vector<double>> fWaveformSP_Arara; //single photon pulse vector
+    std::vector<std::vector<std::vector<double>>> fWaveformSP_Arara_HD; //single photon pulse vector
+    std::vector<std::vector<std::vector<double>>> fWaveformSP_Apsaia_HD; //single photon pulse vector
+
     std::unordered_map< raw::Channel_t, std::vector<double> > fFullWaveforms;
 
     //HDWaveforms
     std::unique_ptr<opdet::HDOpticalWaveform> fPMTHDOpticalWaveformsPtr;
 
 
-    void CreatePDWaveform(sim::SimPhotons const& SimPhotons,
+    void CreatePDWaveform(int ch,
+                          sim::SimPhotons const& SimPhotons,
                           double t_min,
                           std::vector<double>& wave,
                           std::string pdtype,
-                          bool is_daphne);
-    void CreatePDWaveformLite(std::map<int, int> const& photonMap,
+                          bool is_Arara,
+                          bool is_Apsaia);
+    void CreatePDWaveformLite(int ch,
+                              std::map<int, int> const& photonMap,
                               double t_min,
                               std::vector<double>& wave,
                               std::string pdtype,
-                              bool is_daphne);
-    void SinglePDWaveformCreatorLite(double effT,
+                              bool is_Arara,
+                              bool is_Apsaia);
+    void SinglePDWaveformCreatorLite(int ch,
+                                     double effT,
                                      std::unique_ptr<CLHEP::RandGeneral>& timeHisto,
                                      std::vector<double>& wave,
                                      std::map<int, int> const& photonMap,
                                      double const& t_min,
-                                     bool is_daphne);
-    void SinglePDWaveformCreatorLite(double effT,
+                                     bool is_Arara,
+                                     bool is_Apsaia);
+    void SinglePDWaveformCreatorLite(int ch,
+                                     double effT,
                                      std::vector<double>& wave,
                                      std::map<int, int> const& photonMap,
                                      double const& t_min,
-                                     bool is_daphne);
+                                     bool is_Arara,
+                                     bool is_Apsaia);
     void AddSPE(size_t time_bin, std::vector<double>& wave, const std::vector<double>& fWaveformSP, int nphotons); // add single pulse to auxiliary waveform
     void Pulse1PE(std::vector<double>& wave,const double sampling);
     // void produceSER_HD(std::vector<double> *SER_HD, std::vector<double>& SER);
@@ -183,6 +199,11 @@ namespace opdet {
     struct Config {
       using Name = fhicl::Name;
       using Comment = fhicl::Comment;
+
+      fhicl::Atom<int> nChannels { 
+        Name("NChannels"), 
+        Comment("Total number of XA channels") 
+      };
 
       fhicl::Atom<double> peakTime {
         Name("ArapucaPeakTime"),
@@ -239,19 +260,17 @@ namespace opdet {
         Comment("Saturation in number of ADC counts")
       };
 
-      fhicl::Atom<double> xArapucaVUVEffVis {
+      fhicl::Sequence<double> xArapucaVUVEffVis {
         Name("XArapucaVUVEffVis"),
-        Comment("XArapuca VUV efficiency (optical window + cavity)")
+        Comment("VUV XA efficiency to visible light — [0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA")
       };
-
-      fhicl::Atom<double> xArapucaVUVEffVUV {
+      fhicl::Sequence<double> xArapucaVUVEffVUV {
         Name("XArapucaVUVEffVUV"),
-        Comment("XArapuca VUV efficiency (optical window + cavity)")
+        Comment("VUV XA efficiency to VUV light — [0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA")
       };
-
-      fhicl::Atom<double> xArapucaVISEff {
+      fhicl::Sequence<double> xArapucaVISEff {
         Name("XArapucaVISEff"),
-        Comment("XArapuca VIS efficiency (optical window + cavity)")
+        Comment("Visible XA efficiency — [0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA")
       };
 
       fhicl::Atom<double> decayTXArapucaVIS {
@@ -267,11 +286,6 @@ namespace opdet {
       fhicl::Atom<bool> ArapucasinglePEmodel {
         Name("ArapucaSinglePEmodel"),
         Comment("Model used for single PE response of PMT. =0 is ideal, =1 is from X-TDBoard data (with overshoot)")
-      };
-
-      fhicl::Atom<double> DaphneFrequency {
-        Name("DaphneFrequency"),
-        Comment("Sampling Frequency of the XArapucas with Daphne readouts (SBND Light detection system has 2 readout frequencies). Apsaia readouts read the frec value from LArSoft.")
       };
 
       fhicl::Atom<bool> makeAmpFluctuations {
