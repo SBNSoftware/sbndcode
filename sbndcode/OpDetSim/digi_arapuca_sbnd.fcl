@@ -30,6 +30,7 @@ sbnd_digiarapuca_alg:
   ArapucaSinglePEmodel:      true    # false for ideal response true for response from XTDBoard cold tests
   MakeAmpFluctuations:       true
   AmpFluctuation:            0.099   #STD of the first PE Gaussian
+  NChannels:                 192
   HDOpticalWaveformParamsXARAPUCA: @local::IncludeHDOpticalWaveforms_XARAPUCA
 }
 
