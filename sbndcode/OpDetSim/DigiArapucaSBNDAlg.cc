@@ -80,9 +80,7 @@ namespace opdet {
     }
     fWaveformSP_Apsaia[ich].resize(hWvf->GetNbinsX());
     
-    // Compute baseline from the END of the waveform (last 50 bins).
-    // The CALLOS SER has non-zero values at both start and end,
-    // which were causing artifacts in the simulated pulse.
+    
     double baseline = 0.0;
     int nBaseline = 50;
     int nBins = hWvf->GetNbinsX();
@@ -90,7 +88,7 @@ namespace opdet {
       baseline += hWvf->GetBinContent(ibin + 1);
     baseline /= nBaseline;
     
-    // Subtract baseline so the SER returns to zero.
+    
     for(int ibin = 0; ibin < nBins; ibin++)
       fWaveformSP_Apsaia[ich][ibin] = hWvf->GetBinContent(ibin + 1) - baseline;
   }
