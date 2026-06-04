@@ -9,6 +9,7 @@
 #ifndef SBND_OPDETSIM_DIGIARAPUCASBNDALG_HH
 #define SBND_OPDETSIM_DIGIARAPUCASBNDALG_HH
 
+#include "fhiclcpp/types/Sequence.h"
 #include "fhiclcpp/types/Atom.h"
 #include "fhiclcpp/types/DelegatedParameter.h"
 #include "fhiclcpp/types/OptionalDelegatedParameter.h"
@@ -62,7 +63,8 @@ namespace opdet {
       double SaturationHigh;     //Saturation in number of p.e.
       double SaturationLow;     //Saturation in number of p.e.
       double DecayTXArapucaVIS;// Decay time of EJ280 in ns
-      std::string ArapucaDataFile; //File containing timing structure for arapucas
+      std::string ArapucaDataFile; 
+      std::string ApsaiaDataFile; //File containing timing structure for arapucas
       bool ArapucaSinglePEmodel; //Model for single pe response, false for ideal, true for test bench meas
       bool MakeAmpFluctuations;  //Add amplitude fluctuations to the simulation
       double AmpFluctuation; //Model for single pe response, false for ideal, true for test bench meas
@@ -204,6 +206,16 @@ namespace opdet {
         Name("NChannels"), 
         Comment("Total number of XA channels") 
       };
+      fhicl::Atom<bool> useAraraXA {
+        Name("useAraraXA"),
+        Comment("Use Arara response for X-Arapuca waveform building"),
+        false  // default
+      };
+      fhicl::Atom<bool> useApsaiaXA {
+        Name("useApsaiaXA"),
+        Comment("Use Apsaia response for X-Arapuca waveform building"),
+        true   // default
+      };
 
       fhicl::Atom<double> peakTime {
         Name("ArapucaPeakTime"),
@@ -260,15 +272,16 @@ namespace opdet {
         Comment("Saturation in number of ADC counts")
       };
 
-      fhicl::Sequence<double> xArapucaVUVEffVis {
+      
+      fhicl::Sequence<double, 3> xArapucaVUVEffVis {
         Name("XArapucaVUVEffVis"),
         Comment("VUV XA efficiency to visible light — [0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA")
       };
-      fhicl::Sequence<double> xArapucaVUVEffVUV {
+      fhicl::Sequence<double, 3> xArapucaVUVEffVUV {
         Name("XArapucaVUVEffVUV"),
         Comment("VUV XA efficiency to VUV light — [0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA")
       };
-      fhicl::Sequence<double> xArapucaVISEff {
+      fhicl::Sequence<double, 3> xArapucaVISEff {
         Name("XArapucaVISEff"),
         Comment("Visible XA efficiency — [0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA")
       };
@@ -282,7 +295,10 @@ namespace opdet {
         Name("ArapucaDataFile"),
         Comment("File containing timing distribution for ArapucaVUV (optical window + cavity), ArapucaVIS (optical window + cavity), XArapuca VUV (optical window)")
       };
-      
+      fhicl::Atom<std::string> apsaiaDataFile {
+        Name("ApsaiaDataFile"),
+        Comment("File containing per-channel SER waveforms for APSAIA channels (from CALLOS analysis)")
+      };
       fhicl::Atom<bool> ArapucasinglePEmodel {
         Name("ArapucaSinglePEmodel"),
         Comment("Model used for single PE response of PMT. =0 is ideal, =1 is from X-TDBoard data (with overshoot)")
