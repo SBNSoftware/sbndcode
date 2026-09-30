@@ -28,6 +28,7 @@ sbnd_digiarapuca_alg:
   DecayTXArapucaVIS:         8.5     # decay time of EJ280 in ns
   ArapucaDataFile: "OpDetSim/digi_arapuca_sbnd.root"
   ApsaiaDataFile:  "/exp/sbnd/data/users/jromeo/larsoft_v10_04_07/XA_data/run19936_range_12_140_amp_12_14_ch_60_1PE.root"
+  AraraDataFile:   ""    # Empty until Jorge provides per-channel ARARA SER; code falls back to legacy Daphne HD
   ArapucaSinglePEmodel:      true    # false for ideal response true for response from XTDBoard cold tests
   MakeAmpFluctuations:       true
   AmpFluctuation:            0.099   #STD of the first PE Gaussian

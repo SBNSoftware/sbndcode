@@ -40,25 +40,47 @@ sbnd_ophit_finder_pmt.PedAlgoPset.MaxSigma:     1.7
 sbnd_ophit_finder_pmt.HitAlgoPset.ADCThreshold: 25 #acastill: update to ~2PE level
 
 #
-# OpHit for XArapuca - Configuration
+# OpHit for XArapuca (APSAIA) - Configuration #rdeolive: updated for APSAIA use
 #
-sbnd_ophit_finder_arapuca: @local::sbnd_ophit_finder
-sbnd_ophit_finder_arapuca.PD: ["xarapuca_vis", "xarapuca_vuv"]
-sbnd_ophit_finder_arapuca.Electronics: "Daphne"
-sbnd_ophit_finder_arapuca.SPEArea: 136.47 # rodrigoa: Sum of bins at 8ADC, 62.5 MHz/16ns and dipolar/realistic SER
-sbnd_ophit_finder_arapuca.PedAlgoPset.PedRangeMax:  1520
-sbnd_ophit_finder_arapuca.PedAlgoPset.PedRangeMin:  1480
-sbnd_ophit_finder_arapuca.PedAlgoPset.Threshold:    5
-sbnd_ophit_finder_arapuca.PedAlgoPset.MaxSigma:     5
-sbnd_ophit_finder_arapuca.PedAlgoPset.Name:"Edges"
-sbnd_ophit_finder_arapuca.PedAlgoPset.NumSampleFront:50
-sbnd_ophit_finder_arapuca.PedAlgoPset.NumSampleTail: 50
-sbnd_ophit_finder_arapuca.PedAlgoPset.Method:2
-sbnd_ophit_finder_arapuca.HitAlgoPset.ADCThreshold: 4  # rodrigoa: 4 ADC is 1/2 of the 8 ADC threshold
-sbnd_ophit_finder_arapuca.HitAlgoPset.NumPostSample: 0 # rodrigoa: prevent sum the negative part (overshooting)
-sbnd_ophit_finder_arapuca.HitAlgoPset.NumPreSample: 5
-sbnd_ophit_finder_arapuca.HitAlgoPset.TailADCThreshold: 2
-sbnd_ophit_finder_arapuca.HitAlgoPset.TailNSigmaThreshold: 2
-sbnd_ophit_finder_arapuca.HitAlgoPset.PositivePolarity: true
+sbnd_ophit_finder_apsaia: @local::sbnd_ophit_finder
+sbnd_ophit_finder_apsaia.PD: ["xarapuca_vis", "xarapuca_vuv"]
+sbnd_ophit_finder_apsaia.Electronics: "Apsaia" #rdeolive: updated for APSAIA 
+sbnd_ophit_finder_apsaia.SPEArea: 136.47 # rodrigoa: Sum of bins at 8ADC, 62.5 MHz/16ns and dipolar/realistic SER
+sbnd_ophit_finder_apsaia.PedAlgoPset.PedRangeMax:  1520
+sbnd_ophit_finder_apsaia.PedAlgoPset.PedRangeMin:  1480
+sbnd_ophit_finder_apsaia.PedAlgoPset.Threshold:    5
+sbnd_ophit_finder_apsaia.PedAlgoPset.MaxSigma:     5
+sbnd_ophit_finder_apsaia.PedAlgoPset.Name:"Edges"
+sbnd_ophit_finder_apsaia.PedAlgoPset.NumSampleFront:50
+sbnd_ophit_finder_apsaia.PedAlgoPset.NumSampleTail: 50
+sbnd_ophit_finder_apsaia.PedAlgoPset.Method:2
+sbnd_ophit_finder_apsaia.HitAlgoPset.ADCThreshold: 4  # rodrigoa: 4 ADC is 1/2 of the 8 ADC threshold
+sbnd_ophit_finder_apsaia.HitAlgoPset.NumPostSample: 0 # rodrigoa: prevent sum the negative part (overshooting)
+sbnd_ophit_finder_apsaia.HitAlgoPset.NumPreSample: 5
+sbnd_ophit_finder_apsaia.HitAlgoPset.TailADCThreshold: 2
+sbnd_ophit_finder_apsaia.HitAlgoPset.TailNSigmaThreshold: 2
+sbnd_ophit_finder_apsaia.HitAlgoPset.PositivePolarity: true
+
+# OpHit for Xarapuca(Arara)- Configuration #rdeolive: Additional configuration for Arara 
+#
+sbnd_ophit_finder_arara: @local::sbnd_ophit_finder
+sbnd_ophit_finder_arara.PD: ["xarara_vis", "xarara_vuv"]
+sbnd_ophit_finder_arara.Electronics: "Arara"
+sbnd_ophit_finder_arara.SPEArea: 136.47 # rodrigoa: Sum of bins at 8ADC, 62.5 MHz/16ns and dipolar/realistic SER
+sbnd_ophit_finder_arara.PedAlgoPset.PedRangeMax:  1520
+sbnd_ophit_finder_arara.PedAlgoPset.PedRangeMin:  1480
+sbnd_ophit_finder_arara.PedAlgoPset.Threshold:    5
+sbnd_ophit_finder_arara.PedAlgoPset.MaxSigma:     5
+sbnd_ophit_finder_arara.PedAlgoPset.Name:"Edges"
+sbnd_ophit_finder_arara.PedAlgoPset.NumSampleFront:50
+sbnd_ophit_finder_arara.PedAlgoPset.NumSampleTail: 50
+sbnd_ophit_finder_arara.PedAlgoPset.Method:2
+sbnd_ophit_finder_arara.HitAlgoPset.ADCThreshold: 4  # rodrigoa: 4 ADC is 1/2 of the 8 ADC threshold
+sbnd_ophit_finder_arara.HitAlgoPset.NumPostSample: 0 # rodrigoa: prevent sum the negative part (overshooting)
+sbnd_ophit_finder_arara.HitAlgoPset.NumPreSample: 5
+sbnd_ophit_finder_arara.HitAlgoPset.TailADCThreshold: 2
+sbnd_ophit_finder_arara.HitAlgoPset.TailNSigmaThreshold: 2
+sbnd_ophit_finder_arara.HitAlgoPset.PositivePolarity: true
+
 
 END_PROLOG
