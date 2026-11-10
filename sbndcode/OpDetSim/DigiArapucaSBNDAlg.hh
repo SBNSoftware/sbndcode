@@ -64,7 +64,10 @@ namespace opdet {
       double SaturationLow;     //Saturation in number of p.e.
       double DecayTXArapucaVIS;// Decay time of EJ280 in ns
       std::string ArapucaDataFile; 
+      std::string AraraDataFile; //File containing timing structure for arapucas
       std::string ApsaiaDataFile; //File containing timing structure for arapucas
+      std::string ApsaiaChannelMapFile;
+      std::string AraraChannelMapFile;
       bool ArapucaSinglePEmodel; //Model for single pe response, false for ideal, true for test bench meas
       bool MakeAmpFluctuations;  //Add amplitude fluctuations to the simulation
       double AmpFluctuation; //Model for single pe response, false for ideal, true for test bench meas
@@ -290,7 +293,10 @@ namespace opdet {
         Name("DecayTXArapucaVIS"),
         Comment("X-Arapuca VIS decay time of EJ280 in ns")
       };
-
+      fhicl::Atom<std::string> araraDataFile {
+        Name("AraraDataFile"),
+        Comment("File containing timing distribution for Arara (optical window + cavity)")
+      };
       fhicl::Atom<std::string> arapucaDataFile {
         Name("ArapucaDataFile"),
         Comment("File containing timing distribution for ArapucaVUV (optical window + cavity), ArapucaVIS (optical window + cavity), XArapuca VUV (optical window)")
@@ -299,6 +305,17 @@ namespace opdet {
         Name("ApsaiaDataFile"),
         Comment("File containing per-channel SER waveforms for APSAIA channels (from CALLOS analysis)")
       };
+      fhicl::Atom<std::string> apsaiaChannelMapFile {
+        Name("ApsaiaChannelMapFile"),
+        Comment("JSON mapping LArSoft channel -> Jorge APSAIA DAQ channel IDs"),
+        ""
+      };
+      fhicl::Atom<std::string> araraChannelMapFile {
+        Name("AraraChannelMapFile"),
+        Comment("JSON mapping LArSoft channel -> Jorge ARARA DAQ channel ID"),
+        ""
+      };  
+
       fhicl::Atom<bool> ArapucasinglePEmodel {
         Name("ArapucaSinglePEmodel"),
         Comment("Model used for single PE response of PMT. =0 is ideal, =1 is from X-TDBoard data (with overshoot)")

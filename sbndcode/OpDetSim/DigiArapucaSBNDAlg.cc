@@ -1,11 +1,36 @@
 #include "sbndcode/OpDetSim/DigiArapucaSBNDAlg.hh"
 #include "TH1F.h"
+#include "TKey.h"   
+#include "TCollection.h" 
+#include <boost/property_tree/ptree.hpp>
+#include <boost/property_tree/json_parser.hpp>
 
 //------------------------------------------------------------------------------
 //--- opdet::simarapucasbndAlg implementation
 //------------------------------------------------------------------------------
 
 namespace opdet {
+
+  static std::map<int, std::vector<int>> loadChannelMap(const std::string& path) {
+  std::map<int, std::vector<int>> result;
+  if (path.empty()) return result;
+  boost::property_tree::ptree pt;
+  boost::property_tree::read_json(path, pt);
+  for (auto const& kv : pt) {
+    int larsoft_ch = std::stoi(kv.first);
+    auto const& value = kv.second;
+    if (value.empty()) {
+      // scalar: single DAQ channel
+      result[larsoft_ch].push_back(value.get_value<int>());
+    } else {
+      // array: multiple DAQ channels
+      for (auto const& item : value) {
+        result[larsoft_ch].push_back(item.second.get_value<int>());
+      }
+    }
+  }
+  return result;
+}
 
   DigiArapucaSBNDAlg::DigiArapucaSBNDAlg(ConfigurationParameters_t const& config)
     : fParams{config}
@@ -56,53 +81,125 @@ namespace opdet {
 
     if(fParams.ArapucaSinglePEmodel) {
 
-      // --- APSAIA: load per-channel SER from data (Jorge Romeo, CALLOS analysis) ---
-     std::vector<double>* SinglePEVec_40ftCable_Arara;
-     file->GetObject("SinglePEVec_40ftCable_Daphne_HD", SinglePEVec_40ftCable_Arara);
-     fPMTHDOpticalWaveformsPtr = art::make_tool<opdet::HDOpticalWaveform>(fParams.HDOpticalWaveformParams);
-     fWaveformSP_Arara_HD.resize(nChannels);
-     for(size_t ich = 0; ich < nChannels; ich++) {
-       fWaveformSP_Arara[ich] = *SinglePEVec_40ftCable_Arara;
-       fPMTHDOpticalWaveformsPtr->produceSER_HD(fWaveformSP_Arara_HD[ich], fWaveformSP_Arara[ich]);
-    }
-    mf::LogDebug("DigiArapucaSBNDAlg") << "HD wvfs size: " << fWaveformSP_Arara_HD[0][0].size();
+            // --- ARARA: try per-channel data-driven SER from Jorge, fall back to legacy ---
+      fPMTHDOpticalWaveformsPtr = art::make_tool<opdet::HDOpticalWaveform>(fParams.HDOpticalWaveformParams);
+      fWaveformSP_Arara_HD.resize(nChannels);
 
-    TFile* fileApsaia = TFile::Open(fParams.ApsaiaDataFile.c_str(), "READ");
-  TDirectoryFile* dir = (TDirectoryFile*)fileApsaia->Get("callosana");
-  TH1F* hFallback = (TH1F*)dir->Get("hAverageWaveform_1PE_0");
-  for(size_t ich = 0; ich < nChannels; ich++) {
-    TH1F* hWvf = (TH1F*)dir->Get(Form("hAverageWaveform_1PE_%zu", ich));
-    if(!hWvf) {
-      mf::LogWarning("DigiArapucaSBNDAlg")
-        << "SER waveform not found for APSAIA channel " << ich
-        << " -- using channel 0 as fallback";
-      hWvf = hFallback;
+      TFile* fileArara = nullptr;
+      TH1F* hFallbackArara = nullptr;
+      bool useAraraData = false;
+
+        if(!fParams.AraraDataFile.empty()) {
+          fileArara = TFile::Open(fParams.AraraDataFile.c_str(), "READ");
+          if(fileArara && !fileArara->IsZombie()) {
+            // ARARA histograms live at the file root (no subdirectory, unlike APSAIA).
+            // Use the first "SER_ch" histogram as fallback for missing channels.
+            TIter next(fileArara->GetListOfKeys());
+            TKey* key;
+            while((key = (TKey*)next())) {
+              std::string name = key->GetName();
+              if(name.rfind("SER_ch", 0) == 0) {
+                hFallbackArara = (TH1F*)fileArara->Get(name.c_str());
+                if(hFallbackArara) { useAraraData = true; break; }
+              }
+            }
+          }
+          if(!useAraraData)
+            mf::LogWarning("DigiArapucaSBNDAlg")
+              << "ARARA data file specified but could not be opened: " << fParams.AraraDataFile
+              << " -- falling back to legacy Daphne HD SER";
+      }
+
+        if(useAraraData) {
+        // Load LArSoft channel -> Jorge ARARA DAQ channel mapping
+          auto araraChMap = loadChannelMap(fParams.AraraChannelMapFile);
+          mf::LogInfo("DigiArapucaSBNDAlg")
+            << "Loaded ARARA channel map with " << araraChMap.size() << " entries";
+
+          for(size_t ich = 0; ich < nChannels; ich++) {
+            TH1F* hWvf = nullptr;
+            int larsoft_ch = static_cast<int>(ich);
+            if (araraChMap.count(larsoft_ch) && !araraChMap[larsoft_ch].empty()) {
+              int daq_ch = araraChMap[larsoft_ch][0];  // ARARA is 1:1
+              hWvf = (TH1F*)fileArara->Get(Form("SER_ch%d", daq_ch));
+            }
+            if(!hWvf) {
+              mf::LogWarning("DigiArapucaSBNDAlg")
+                << "No ARARA SER for LArSoft channel " << ich
+                << " -- using fallback";
+              hWvf = hFallbackArara;
+            }
+            fWaveformSP_Arara[ich].resize(hWvf->GetNbinsX());
+            // No baseline subtraction: Jorge's ARARA SERs are already baseline-corrected.
+            for(int ibin = 0; ibin < hWvf->GetNbinsX(); ibin++)
+              fWaveformSP_Arara[ich][ibin] = hWvf->GetBinContent(ibin + 1);
+            fPMTHDOpticalWaveformsPtr->produceSER_HD(fWaveformSP_Arara_HD[ich], fWaveformSP_Arara[ich]);
+          }
+          fileArara->Close();
+        
+      }
+      else {
+        // Fallback: legacy Daphne HD SER, same for all channels
+        std::vector<double>* SinglePEVec_40ftCable_Arara;
+        file->GetObject("SinglePEVec_40ftCable_Daphne_HD", SinglePEVec_40ftCable_Arara);
+        for(size_t ich = 0; ich < nChannels; ich++) {
+          fWaveformSP_Arara[ich] = *SinglePEVec_40ftCable_Arara;
+          fPMTHDOpticalWaveformsPtr->produceSER_HD(fWaveformSP_Arara_HD[ich], fWaveformSP_Arara[ich]);
+        }
+      }
+      mf::LogDebug("DigiArapucaSBNDAlg") << "HD wvfs size: " << fWaveformSP_Arara_HD[0][0].size();
+
+        TFile* fileApsaia = TFile::Open(fParams.ApsaiaDataFile.c_str(), "READ");
+    TDirectoryFile* dir = (TDirectoryFile*)fileApsaia->Get("callosana");
+    TH1F* hFallback = (TH1F*)dir->Get("hAverageWaveform_1PE_0");
+
+    // Load LArSoft channel -> Jorge APSAIA DAQ channel(s) mapping
+    auto apsaiaChMap = loadChannelMap(fParams.ApsaiaChannelMapFile);
+    mf::LogInfo("DigiArapucaSBNDAlg")
+      << "Loaded APSAIA channel map with " << apsaiaChMap.size() << " entries";
+
+    for(size_t ich = 0; ich < nChannels; ich++) {
+      TH1F* hWvf = nullptr;
+      int larsoft_ch = static_cast<int>(ich);
+      if (apsaiaChMap.count(larsoft_ch) && !apsaiaChMap[larsoft_ch].empty()) {
+        // APSAIA has 2 Jorge DAQ channels per LArSoft channel (2 SiPM boards per sensor).
+        // For now, use the first one. CALLOS histograms are indexed 0-31 by apsaia_channel,
+        // so we need the DAQ -> apsaia_channel mapping. DAQ starts at 700, so apsaia_channel = daq_ch - 700.
+        int daq_ch = apsaiaChMap[larsoft_ch][0];
+        int apsaia_ch = daq_ch - 700;
+        hWvf = (TH1F*)dir->Get(Form("hAverageWaveform_1PE_%d", apsaia_ch));
+      }
+      if(!hWvf) {
+        mf::LogWarning("DigiArapucaSBNDAlg")
+          << "No APSAIA SER for LArSoft channel " << ich
+          << " -- using channel 0 as fallback";
+        hWvf = hFallback;
+      }
+      fWaveformSP_Apsaia[ich].resize(hWvf->GetNbinsX());
+
+      // Baseline subtraction (last 50 bins) — Jorge's APSAIA SERs are not baseline-corrected.
+      double baseline = 0.0;
+      int nBaseline = 50;
+      int nBins = hWvf->GetNbinsX();
+      for(int ibin = nBins - nBaseline; ibin < nBins; ibin++)
+        baseline += hWvf->GetBinContent(ibin + 1);
+      baseline /= nBaseline;
+
+      for(int ibin = 0; ibin < nBins; ibin++)
+        fWaveformSP_Apsaia[ich][ibin] = hWvf->GetBinContent(ibin + 1) - baseline;
     }
-    fWaveformSP_Apsaia[ich].resize(hWvf->GetNbinsX());
-    
-    
-    double baseline = 0.0;
-    int nBaseline = 50;
-    int nBins = hWvf->GetNbinsX();
-    for(int ibin = nBins - nBaseline; ibin < nBins; ibin++)
-      baseline += hWvf->GetBinContent(ibin + 1);
-    baseline /= nBaseline;
-    
-    
-    for(int ibin = 0; ibin < nBins; ibin++)
-      fWaveformSP_Apsaia[ich][ibin] = hWvf->GetBinContent(ibin + 1) - baseline;
+    fileApsaia->Close();
+    }
+    else {
+      mf::LogDebug("DigiArapucaSBNDAlg") << " using ideal pe response";
+      for(size_t ich = 0; ich < nChannels; ich++) {
+        Pulse1PE(fWaveformSP_Apsaia[ich], fSampling);
+        Pulse1PE(fWaveformSP_Arara[ich],  fSampling);
+    }
   }
-  fileApsaia->Close();
-}
-else {
-  mf::LogDebug("DigiArapucaSBNDAlg") << " using ideal pe response";
-  for(size_t ich = 0; ich < nChannels; ich++) {
-    Pulse1PE(fWaveformSP_Apsaia[ich], fSampling);
-    Pulse1PE(fWaveformSP_Arara[ich],  fSampling);
+    file->Close();
   }
-}
-file->Close();
-} 
+
 
   DigiArapucaSBNDAlg::~DigiArapucaSBNDAlg() {}
 
@@ -513,7 +610,10 @@ file->Close();
     fBaseConfig.PeakTime              = config.peakTime();
     fBaseConfig.DecayTXArapucaVIS     = config.decayTXArapucaVIS();
     fBaseConfig.ArapucaDataFile       = config.arapucaDataFile();
-  fBaseConfig.ApsaiaDataFile = config.apsaiaDataFile();
+    fBaseConfig.ApsaiaDataFile        = config.apsaiaDataFile();
+    fBaseConfig.AraraDataFile         = config.araraDataFile();
+    fBaseConfig.ApsaiaChannelMapFile  = config.apsaiaChannelMapFile();
+    fBaseConfig.AraraChannelMapFile   = config.araraChannelMapFile();
     fBaseConfig.ArapucaSinglePEmodel  = config.ArapucasinglePEmodel();
     fBaseConfig.MakeAmpFluctuations   = config.makeAmpFluctuations();
     fBaseConfig.AmpFluctuation        = config.ampFluctuation();
