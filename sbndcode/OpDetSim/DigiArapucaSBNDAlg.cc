@@ -147,9 +147,12 @@ namespace opdet {
           fPMTHDOpticalWaveformsPtr->produceSER_HD(fWaveformSP_Arara_HD[ich], fWaveformSP_Arara[ich]);
         }
       }
-      mf::LogDebug("DigiArapucaSBNDAlg") << "HD wvfs size: " << fWaveformSP_Arara_HD[0][0].size();
+    mf::LogDebug("DigiArapucaSBNDAlg") << "HD wvfs size: " << fWaveformSP_Arara_HD[0][0].size();
 
-        TFile* fileApsaia = TFile::Open(fParams.ApsaiaDataFile.c_str(), "READ");
+          // --- DEBUG: print peak of first APSAIA/ARARA SER after load
+   
+
+    TFile* fileApsaia = TFile::Open(fParams.ApsaiaDataFile.c_str(), "READ");
     TDirectoryFile* dir = (TDirectoryFile*)fileApsaia->Get("callosana");
     TH1F* hFallback = (TH1F*)dir->Get("hAverageWaveform_1PE_0");
 
@@ -189,6 +192,12 @@ namespace opdet {
         fWaveformSP_Apsaia[ich][ibin] = hWvf->GetBinContent(ibin + 1) - baseline;
     }
     fileApsaia->Close();
+        // --- DEBUG: print peak of SER after full load (both APSAIA and ARARA done)
+    double peakA = *std::max_element(fWaveformSP_Apsaia[0].begin(), fWaveformSP_Apsaia[0].end());
+    double peakR = *std::max_element(fWaveformSP_Arara[0].begin(), fWaveformSP_Arara[0].end());
+    mf::LogWarning("DigiArapucaSBNDAlg")
+      << "DEBUG amplitude: APSAIA[0] peak=" << peakA
+      << "  ARARA[0] peak=" << peakR;
     }
     else {
       mf::LogDebug("DigiArapucaSBNDAlg") << " using ideal pe response";
@@ -246,6 +255,22 @@ namespace opdet {
         double timeBin_HD = tphoton * fSampling;
         size_t wvf_shift  = fPMTHDOpticalWaveformsPtr->TimeBinShift(timeBin_HD);
         if(timeBin < wave.size()) {
+                    {
+            static int dbgcnt = 0;
+            if (dbgcnt < 5 && !is_Arara) {
+              size_t idx = std::min((size_t)ch, fWaveformSP_Apsaia.size()-1);
+              double peakAtCall = *std::max_element(
+                fWaveformSP_Apsaia[idx].begin(), fWaveformSP_Apsaia[idx].end());
+              mf::LogWarning("DigiArapucaSBNDAlg")
+                << "DEBUG AddSPE call: ch=" << ch
+                << " idx=" << idx
+                << " size=" << fWaveformSP_Apsaia[idx].size()
+                << " peak=" << peakAtCall
+                << " nCT=" << nCT
+                << " timeBin=" << timeBin;
+              dbgcnt++;
+            }
+          }
           if(!is_Arara) AddSPE(timeBin, wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)], nCT);
           else          AddSPE(timeBin, wave, (std::vector<double>)(fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][wvf_shift]), nCT);
         }
@@ -530,7 +555,16 @@ namespace opdet {
     std::vector<double>& wave,
     const std::vector<double>& fWaveformSP,
     const int nphotons)
-  {
+  {     
+    { static int dbgcnt = 0;
+      if (dbgcnt < 5) {
+          double pk = fWaveformSP.empty() ? 0.0 : *std::max_element(fWaveformSP.begin(), fWaveformSP.end());
+          mf::LogWarning("DigiArapucaSBNDAlg") << "DEBUG inside AddSPE: size=" << fWaveformSP.size()
+          << " peak=" << pk << " nphotons=" << nphotons << " timeBin=" << time_bin
+          << " wave.size=" << wave.size();
+        dbgcnt++;
+      }
+    }
     size_t max = time_bin + fWaveformSP.size() < wave.size() ? time_bin + fWaveformSP.size() : wave.size();
     auto min_it = std::next(wave.begin(), time_bin);
     auto max_it = std::next(wave.begin(), max);
@@ -542,6 +576,15 @@ namespace opdet {
 
   void DigiArapucaSBNDAlg::CreateSaturation(std::vector<double>& wave)
   {
+      {
+      static int dbgsat = 0;
+      auto it = std::max_element(wave.begin(), wave.end());
+      if (dbgsat < 5 && *it > 1000.) {
+        mf::LogWarning("DigiArapucaSBNDAlg") << "DEBUG final wave: max=" << *it
+          << " argmax=" << std::distance(wave.begin(), it) << " size=" << wave.size();
+        dbgsat++;
+      }
+    }
     std::replace_if(wave.begin(), wave.end(), [&](auto w){ return w > fADCSaturationHigh; }, fADCSaturationHigh);
     std::replace_if(wave.begin(), wave.end(), [&](auto w){ return w < fADCSaturationLow;  }, fADCSaturationLow);
   }
@@ -591,6 +634,7 @@ namespace opdet {
     fBaseConfig.SaturationLow         = config.saturationLow();
     fBaseConfig.UseAraraXA            = config.useAraraXA();
     fBaseConfig.UseApsaiaXA           = config.useApsaiaXA();
+    
 
 
     for(size_t i = 0; i < 3; i++)
@@ -609,6 +653,7 @@ namespace opdet {
     fBaseConfig.PulseLength           = config.pulseLength();
     fBaseConfig.PeakTime              = config.peakTime();
     fBaseConfig.DecayTXArapucaVIS     = config.decayTXArapucaVIS();
+    fBaseConfig.ArapucaFrequency      = config.arapucaFrequency();
     fBaseConfig.ArapucaDataFile       = config.arapucaDataFile();
     fBaseConfig.ApsaiaDataFile        = config.apsaiaDataFile();
     fBaseConfig.AraraDataFile         = config.araraDataFile();
@@ -628,7 +673,7 @@ namespace opdet {
   {
     auto params = fBaseConfig;
     params.larProp  = &larProp;
-    params.frequency = clockData.OpticalClock().Frequency();
+    params.frequency = fBaseConfig.ArapucaFrequency; 
     params.engine   = engine;
     return std::make_unique<DigiArapucaSBNDAlg>(params);
   }

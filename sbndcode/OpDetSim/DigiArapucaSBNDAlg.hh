@@ -62,7 +62,8 @@ namespace opdet {
       double CrossTalk;      //probability for producing a signal of 2 PE in response to 1 photon
       double SaturationHigh;     //Saturation in number of p.e.
       double SaturationLow;     //Saturation in number of p.e.
-      double DecayTXArapucaVIS;// Decay time of EJ280 in ns
+      double DecayTXArapucaVIS; // Decay time of EJ280 in ns
+      double ArapucaFrequency; /// x-arapuca  digitizer sampling [MHz]
       std::string ArapucaDataFile; 
       std::string AraraDataFile; //File containing timing structure for arapucas
       std::string ApsaiaDataFile; //File containing timing structure for arapucas
@@ -292,6 +293,11 @@ namespace opdet {
       fhicl::Atom<double> decayTXArapucaVIS {
         Name("DecayTXArapucaVIS"),
         Comment("X-Arapuca VIS decay time of EJ280 in ns")
+      };
+      fhicl::Atom<double> arapucaFrequency {
+        Name("ArapucaFrequency"),
+        Comment("X-ARAPUCA digitizer sampling frequency [MHz] (CAEN V1740)"),
+         62.5
       };
       fhicl::Atom<std::string> araraDataFile {
         Name("AraraDataFile"),
