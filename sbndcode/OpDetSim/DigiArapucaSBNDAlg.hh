@@ -99,6 +99,14 @@ namespace opdet {
         return fParams.Baseline;
       }
 
+    /// True if LArSoft channel ch is an ARARA X-ARAPUCA: every XA channel that is not in
+    /// the APSAIA channel map. Without an APSAIA map, falls back to the useAraraXA flag.
+    bool IsArara(int ch) const
+      {
+        if (fApsaiaChMap.empty()) return fParams.UseAraraXA;
+        return fApsaiaChMap.count(ch) == 0;
+      }
+
     void ConstructWaveform(int ch,
                            sim::SimPhotons const& simphotons,
                            std::vector<short unsigned int>& waveform,
@@ -155,6 +163,8 @@ namespace opdet {
     std::vector<std::vector<std::vector<double>>> fWaveformSP_Apsaia_HD; //single photon pulse vector
 
     std::unordered_map< raw::Channel_t, std::vector<double> > fFullWaveforms;
+
+    std::map<int, std::vector<int>> fApsaiaChMap; ///< LArSoft channel -> APSAIA DAQ channels
 
     //HDWaveforms
     std::unique_ptr<opdet::HDOpticalWaveform> fPMTHDOpticalWaveformsPtr;

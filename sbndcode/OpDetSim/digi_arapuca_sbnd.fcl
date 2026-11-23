@@ -27,8 +27,8 @@ sbnd_digiarapuca_alg:
   XArapucaVISEff:            [ 0.00284, 0.00272, 0.00215 ]   # 2.00% x 0.8 x 0.79 (APA mesh transparency + CPA  TPB area factor): XArapuca VIS efficiency (taking into account 70% mesh transparency 0.02*0.7)
   DecayTXArapucaVIS:         8.5     # decay time of EJ280 in ns
   ArapucaDataFile: "OpDetSim/digi_arapuca_sbnd.root"
-  ApsaiaDataFile:  "/exp/sbnd/data/users/jromeo/larsoft_v10_04_07/XA_data/run19936_range_12_140_amp_12_14_ch_60_1PE.root"
-  AraraDataFile:   "/exp/sbnd/data/users/jromeo/ARARA_analysis/run_20561/SER/ser_run20561.root"
+  ApsaiaDataFile:  "/exp/sbnd/data/users/rnatieli/analysis_test/apsaia_ser_adc.root"
+  AraraDataFile:   "/exp/sbnd/data/users/rnatieli/analysis_test/arara_ser_adc.root"
   ApsaiaChannelMapFile: "/exp/sbnd/data/users/rnatieli/analysis_test/apsaia_larsoft_to_daq.json"
   AraraChannelMapFile:  "/exp/sbnd/data/users/rnatieli/analysis_test/arara_larsoft_to_daq.json"
   ArapucaSinglePEmodel:      true    # false for ideal response true for response from XTDBoard cold tests

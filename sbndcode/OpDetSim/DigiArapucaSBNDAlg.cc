@@ -1,3 +1,4 @@
+#include <numeric>
 #include "sbndcode/OpDetSim/DigiArapucaSBNDAlg.hh"
 #include "TH1F.h"
 #include "TKey.h"   
@@ -75,6 +76,12 @@ namespace opdet {
 
     size_t pulseSize = fParams.PulseLength * fSampling;
     size_t nChannels = fParams.nChannels;
+
+    // APSAIA channel map: defines the type of each X-ARAPUCA channel (see IsArara)
+    fApsaiaChMap = loadChannelMap(fParams.ApsaiaChannelMapFile);
+    mf::LogInfo("DigiArapucaSBNDAlg")
+      << "X-ARAPUCA type per channel: " << fApsaiaChMap.size() << " APSAIA channels in "
+      << (fParams.ApsaiaChannelMapFile.empty() ? "(no map: using useAraraXA)" : fParams.ApsaiaChannelMapFile);
 
     fWaveformSP_Apsaia.resize(nChannels, std::vector<double>(pulseSize));
     fWaveformSP_Arara.resize(nChannels, std::vector<double>(pulseSize));
@@ -157,7 +164,7 @@ namespace opdet {
     TH1F* hFallback = (TH1F*)dir->Get("hAverageWaveform_1PE_0");
 
     // Load LArSoft channel -> Jorge APSAIA DAQ channel(s) mapping
-    auto apsaiaChMap = loadChannelMap(fParams.ApsaiaChannelMapFile);
+    auto& apsaiaChMap = fApsaiaChMap;
     mf::LogInfo("DigiArapucaSBNDAlg")
       << "Loaded APSAIA channel map with " << apsaiaChMap.size() << " entries";
 
@@ -238,7 +245,7 @@ namespace opdet {
     unsigned n_samples)
   {
     sim::SimPhotons auxphotons;
-    bool is_Arara = fParams.UseAraraXA;
+    bool is_Arara = IsArara(ch);
     int nCT = 1;
     size_t idx = is_Arara ? 2 : 0;
     std::vector<double> wave(n_samples, fParams.Baseline);
@@ -417,7 +424,7 @@ namespace opdet {
     double meanPhotons;
     size_t acceptedPhotons;
     double tphoton;
-    bool is_Arara = fParams.UseAraraXA;
+    bool is_Arara = IsArara(ch);
     size_t idx = is_Arara ? 2 : 0;
 
     if(auto it{ DirectPhotonsMap.find(ch) }; it != std::end(DirectPhotonsMap)) {
@@ -561,7 +568,7 @@ namespace opdet {
           double pk = fWaveformSP.empty() ? 0.0 : *std::max_element(fWaveformSP.begin(), fWaveformSP.end());
           mf::LogWarning("DigiArapucaSBNDAlg") << "DEBUG inside AddSPE: size=" << fWaveformSP.size()
           << " peak=" << pk << " nphotons=" << nphotons << " timeBin=" << time_bin
-          << " wave.size=" << wave.size();
+          << " wave.size=" << wave.size() << " sum=" << std::accumulate(fWaveformSP.begin(), fWaveformSP.end(), 0.0);
         dbgcnt++;
       }
     }

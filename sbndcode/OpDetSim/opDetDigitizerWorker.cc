@@ -231,8 +231,10 @@ void opdet::opDetDigitizerWorker::MakeWaveforms(opdet::DigiPMTSBNDAlg *pmtDigiti
       	}
         // getting only xarapuca channels with appropriate type of light
         else if( (pdtype == "xarapuca_vis" && Reflected) ) {
-          const bool is_Arara  = false; // ARARA not yet installed
-          const bool is_Apsaia = fConfig.pdsMap.isPDType(ch,"xarapuca_vis"); 
+          const bool is_Arara  = arapucaDigitizer->IsArara(ch);
+          const bool is_Apsaia = !is_Arara;
+          
+          //const bool is_Apsaia = fConfig.pdsMap.isPDType(ch,"xarapuca_vis"); 
           //const bool is_Arara= fConfig.pdsMap.isElectronics(ch,"arara");
           //const bool is_Apsaia= fConfig.pdsMap.isElectronics(ch,"apsaia");
 
@@ -342,9 +344,10 @@ void opdet::opDetDigitizerWorker::MakeWaveforms(opdet::DigiPMTSBNDAlg *pmtDigiti
         const std::string pdtype = fConfig.pdsMap.pdType(ch);
         //const bool is_Arara = fConfig.pdsMap.isElectronics(ch,"arara");
         //const bool is_Apsaia = fConfig.pdsMap.isElectronics(ch,"apsaia");
-        const bool is_Arara  = false; // ARARA not yet installed
-        const bool is_Apsaia = fConfig.pdsMap.isPDType(ch,"xarapuca_vuv");
-                       
+        //const bool is_Arara  = false; // ARARA not yet installed
+        //const bool is_Apsaia = fConfig.pdsMap.isPDType(ch,"xarapuca_vuv");
+        const bool is_Arara  = arapucaDigitizer->IsArara(ch);
+        const bool is_Apsaia = !is_Arara;
         
         // only work on the prescribed channels
         if (ch < start || ch >= start + n) continue;
