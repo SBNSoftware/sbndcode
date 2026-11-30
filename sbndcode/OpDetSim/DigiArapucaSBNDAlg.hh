@@ -69,6 +69,7 @@ namespace opdet {
       std::string ApsaiaDataFile; //File containing timing structure for arapucas
       std::string ApsaiaChannelMapFile;
       std::string AraraChannelMapFile;
+      std::vector<int> ApsaiaHSDaqChannels; // APSAIA DAQ channels with HS SiPMs (others are VE)
       bool ArapucaSinglePEmodel; //Model for single pe response, false for ideal, true for test bench meas
       bool MakeAmpFluctuations;  //Add amplitude fluctuations to the simulation
       double AmpFluctuation; //Model for single pe response, false for ideal, true for test bench meas
@@ -105,6 +106,12 @@ namespace opdet {
       {
         if (fApsaiaChMap.empty()) return fParams.UseAraraXA;
         return fApsaiaChMap.count(ch) == 0;
+      }
+
+    /// True if LArSoft channel ch is an APSAIA X-ARAPUCA with HS SiPMs (otherwise VE)
+    bool IsApsaiaHS(int ch) const
+      {
+        return fApsaiaHSChannels.count(ch) > 0;
       }
 
     void ConstructWaveform(int ch,
@@ -165,6 +172,7 @@ namespace opdet {
     std::unordered_map< raw::Channel_t, std::vector<double> > fFullWaveforms;
 
     std::map<int, std::vector<int>> fApsaiaChMap; ///< LArSoft channel -> APSAIA DAQ channels
+    std::set<int> fApsaiaHSChannels;               ///< LArSoft channels of APSAIA HS units
 
     //HDWaveforms
     std::unique_ptr<opdet::HDOpticalWaveform> fPMTHDOpticalWaveformsPtr;
@@ -330,7 +338,12 @@ namespace opdet {
         Name("AraraChannelMapFile"),
         Comment("JSON mapping LArSoft channel -> Jorge ARARA DAQ channel ID"),
         ""
-      };  
+      };
+      fhicl::Sequence<int> apsaiaHSDaqChannels {
+        Name("ApsaiaHSDaqChannels"),
+        Comment("APSAIA DAQ channels with HS SiPMs; the other APSAIA channels are VE"),
+        std::vector<int>{}
+      };
 
       fhicl::Atom<bool> ArapucasinglePEmodel {
         Name("ArapucaSinglePEmodel"),

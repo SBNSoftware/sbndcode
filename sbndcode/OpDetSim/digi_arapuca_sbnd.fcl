@@ -22,14 +22,15 @@ sbnd_digiarapuca_alg:
   ArapucaFallTime:	         476.0   #ns
   ArapucaSaturationHigh:     4095    #ADC saturation for 12 bit ADCs, high limit (2**12-1, ADC starts at 0)
   ArapucaSaturationLow:      0.      #ADC saturation for 12 bit ADCs, low limit
-  XArapucaVUVEffVUV:         [ 0.01832, 0.01736, 0.01256 ]  # 2.19% x 0.8(APA mesh transparency not simulated in G4) VUV XArapuca efficiency to VUV light, measured at CIEMAT
-  XArapucaVUVEffVis:         [ 0.00284, 0.00272, 0.00215 ] # 0.43% x 0.8 x 0.79 (APA mesh transparency + CPA  TPB area factor): VUV XArapuca efficiency to vis light, measured at CIEMAT
-  XArapucaVISEff:            [ 0.00284, 0.00272, 0.00215 ]   # 2.00% x 0.8 x 0.79 (APA mesh transparency + CPA  TPB area factor): XArapuca VIS efficiency (taking into account 70% mesh transparency 0.02*0.7)
+  XArapucaVUVEffVUV:         [ 0.01832, 0.01736, 0.01304 ]  # PDE 127 nm x 0.8 (APA mesh). Thesis Tab. 3.7: HS Hamamatsu 3 V, VE Hamamatsu 2.5 V; ARARA Onsemi at the calibrated OV ~4.4 V (interpolated 4.25-5.75 V)
+  XArapucaVUVEffVis:         [ 0.00284, 0.00259, 0.00221 ]  # PDE 420 nm (SBND AOI) x 0.8 x 0.79 (APA mesh, CPA TPB area). Thesis Tab. 3.9, same OVs
+  XArapucaVISEff:            [ 0.01264, 0.01264, 0.01264 ]  # uncoated XA not measured in the thesis: upstream 2.00% x 0.8 x 0.79
   DecayTXArapucaVIS:         8.5     # decay time of EJ280 in ns
   ArapucaDataFile: "OpDetSim/digi_arapuca_sbnd.root"
   ApsaiaDataFile:  "/exp/sbnd/data/users/rnatieli/analysis_test/apsaia_ser_adc.root"
   AraraDataFile:   "/exp/sbnd/data/users/rnatieli/analysis_test/arara_ser_adc.root"
   ApsaiaChannelMapFile: "/exp/sbnd/data/users/rnatieli/analysis_test/apsaia_larsoft_to_daq.json"
+  ApsaiaHSDaqChannels:   [706, 707, 708, 709, 716, 717, 730, 731]   # HS units (APSAIA calibration technote); other APSAIA are VE
   AraraChannelMapFile:  "/exp/sbnd/data/users/rnatieli/analysis_test/arara_larsoft_to_daq.json"
   ArapucaSinglePEmodel:      true    # false for ideal response true for response from XTDBoard cold tests
   MakeAmpFluctuations:       true
