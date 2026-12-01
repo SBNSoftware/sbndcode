@@ -1,0 +1,69 @@
+# LLP scalar in the simplified framework (Batell, Huang, Kelly, arXiv:2304.11189):
+# K+ -> pi+ S from the BooNE flux ntuples, forced decay S -> e+e- / mu+mu- in the TPC box.
+# Tools and prolog: sbncode/EventGenerator/MeVPrtl (Tools/MI, config/MI/golden).
+# Per-point configurations are written by make_LLP_scalar_points.sh.
+
+#include "llp_scalar_config_sbnd.fcl"
+
+# service configuration
+#include "simulationservices_sbnd.fcl"
+
+
+process_name: MeVPrtl
+
+services:
+{
+  @table::sbnd_simulation_services
+  TFileService: { fileName: "hists_prodMeVPrtl_LLP_scalar_sbnd_%p-%tc.root" }
+  IFDH: {}
+}
+
+source: {
+  module_type: "EmptyEvent"
+  firstEvent: 1
+  firstRun: 1
+  timestampPlugin: {
+    plugin_type: "GeneratedEventTimestamp"
+  }
+}
+
+physics:
+{
+  producers:
+  {
+    rns:       { module_type: "RandomNumberSaver" }
+    generator: @local::scalar_gen
+  }
+
+  analyzers:
+  {
+    # prints the MeVPrtlTruth of every event (weights, decay position) to the log
+    dump:
+    {
+      module_type: MeVPrtlTruthDumper
+      InputTag: "generator"
+    }
+  }
+
+  simulate: [ rns, generator ]
+  analyze:  [ dump ]
+  stream:   [ out ]
+
+  trigger_paths: [ simulate ]
+  end_paths:     [ analyze, stream ]
+
+} # physics
+
+outputs:
+{
+  out:
+  {
+    module_type: RootOutput
+    fileName: "prodMeVPrtl_LLP_scalar_sbnd_%p-%tc.root" # default file name, can override from command line with -o or --output
+    dataTier: "simulated"
+    compressionLevel: 1
+    saveMemoryObjectThreshold: 0
+  }
+}
+
+services.NuRandomService.policy: "random"
