@@ -454,8 +454,8 @@ namespace crt {
             // Give the flags parameter values 3 as all should be "data events"
             const uint16_t flags = 3;
 
-            // Use the current server time to give us a unix timestamp
-            const uint32_t unixs = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+            // Use the event time (set per event by the module) as the unix timestamp
+            const uint32_t unixs = fEventUnixS;
 
             if (q0 > threshold &&
                 q1 > threshold &&

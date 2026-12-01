@@ -130,6 +130,15 @@ public:
      */
     void ClearTaggers();
 
+    /**
+     * Sets the unix time [s] from the FEBData of this event. Taken from the art event
+     * timestamp so that the MC is deterministic
+     * Call once per event, before CreateData.
+     *
+     * @param unixs The unix time [s] of the event
+     */
+    void SetEventUnixS(uint32_t unixs) { fEventUnixS = unixs; }
+
 
     /**
      * Filles CRT taggers from AuxDetSimChannels.
@@ -233,6 +242,7 @@ private:
 
     double fG4RefTime; //!< The G4 reference time that can be used as a time offset
     double fTimeOffset; //!< The time that will be used in the simulation
+    uint32_t fEventUnixS = 0; //!< The unix time [s] of the event, added to FEBData
 
     std::unique_ptr<ROOT::Math::Interpolator> fInterpolator; //!< The interpolator used to estimate the CRT waveform
 
