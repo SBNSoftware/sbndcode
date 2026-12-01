@@ -89,6 +89,12 @@ void CRTDetSim::produce(art::Event & e) {
 
   fDetAlg.ClearTaggers();
 
+  // Data timestamps use seconds in timeHigh() (nanoseconds in timeLow()). Simulated events
+  // (GeneratedEventTimestamp plugin) use nanoseconds since the epoch in value().
+  const art::Timestamp evtTime = e.time();
+  fDetAlg.SetEventUnixS(e.isRealData() ? evtTime.timeHigh()
+       : static_cast<uint32_t>(evtTime.value() / 1000000000ull));
+
 
   //
   // Step 1: Construct Taggers
