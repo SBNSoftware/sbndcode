@@ -437,8 +437,11 @@ void SBNDOpT0Finder::DoMatch(art::Event& e,
         f.pe_err_v[op_ch] = 0.;
       }
       else {
-        f.pe_v[op_ch] = flash.PE(op_ch);
-        f.pe_err_v[op_ch] = sqrt(flash.PE(op_ch));
+        // PMT flashes only have PEs up to the TPC's highest PMT channel (e.g.
+        // 305 entries for TPC 0), which is shorter than NOpDets(), so this
+        // makes sure we don't read past the end of the array
+        f.pe_v[op_ch] = op_ch < flash.PEs().size() ? flash.PE(op_ch) : 0.;
+        f.pe_err_v[op_ch] = sqrt(f.pe_v[op_ch]);
       }
     }
     f.y = flash.YCenter();

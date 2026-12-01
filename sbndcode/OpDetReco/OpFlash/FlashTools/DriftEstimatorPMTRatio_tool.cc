@@ -108,7 +108,8 @@ namespace lightana
   DriftEstimatorPMTRatio::DriftEstimatorPMTRatio(art::ToolConfigTable<Config> const& config)
     : fCalibrationFile { config().CalibrationFile() },
     fVGroupVUV { config().VGroupVUV() },
-    fVGroupVIS { config().VGroupVIS() }
+    fVGroupVIS { config().VGroupVIS() },
+    fDataCalibration { config().fDataCalibration() }
   {
 
     // Open input file
