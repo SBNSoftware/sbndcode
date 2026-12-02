@@ -234,9 +234,6 @@ void opdet::opDetDigitizerWorker::MakeWaveforms(opdet::DigiPMTSBNDAlg *pmtDigiti
           const bool is_Arara  = arapucaDigitizer->IsArara(ch);
           const bool is_Apsaia = !is_Arara;
           
-          //const bool is_Apsaia = fConfig.pdsMap.isPDType(ch,"xarapuca_vis"); 
-          //const bool is_Arara= fConfig.pdsMap.isElectronics(ch,"arara");
-          //const bool is_Apsaia= fConfig.pdsMap.isElectronics(ch,"apsaia");
 
           if(is_Arara){
             arapucaDigitizer->ConstructWaveformLite(ch,
@@ -342,10 +339,6 @@ void opdet::opDetDigitizerWorker::MakeWaveforms(opdet::DigiPMTSBNDAlg *pmtDigiti
         std::vector<short unsigned int> waveform;
         const unsigned ch = simphotons.OpChannel();
         const std::string pdtype = fConfig.pdsMap.pdType(ch);
-        //const bool is_Arara = fConfig.pdsMap.isElectronics(ch,"arara");
-        //const bool is_Apsaia = fConfig.pdsMap.isElectronics(ch,"apsaia");
-        //const bool is_Arara  = false; // ARARA not yet installed
-        //const bool is_Apsaia = fConfig.pdsMap.isPDType(ch,"xarapuca_vuv");
         const bool is_Arara  = arapucaDigitizer->IsArara(ch);
         const bool is_Apsaia = !is_Arara;
         

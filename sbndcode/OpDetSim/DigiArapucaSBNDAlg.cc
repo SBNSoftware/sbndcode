@@ -1,5 +1,7 @@
 #include <numeric>
 #include "sbndcode/OpDetSim/DigiArapucaSBNDAlg.hh"
+#include "cetlib/search_path.h"
+#include "cetlib_except/exception.h"
 #include "TH1F.h"
 #include "TKey.h"   
 #include "TCollection.h" 
@@ -12,11 +14,23 @@
 
 namespace opdet {
 
+  // Resolve a data file name: absolute paths are used as given; relative paths
+  // are looked up in FW_SEARCH_PATH (sbnd_data, or files installed by sbndcode).
+  static std::string resolveDataFile(const std::string& name) {
+    if (name.empty() || name.front() == '/') return name;
+    std::string fullpath;
+    cet::search_path sp("FW_SEARCH_PATH");
+    if (!sp.find_file(name, fullpath))
+      throw cet::exception("DigiArapucaSBNDAlg")
+        << "Cannot find '" << name << "' in FW_SEARCH_PATH\n";
+    return fullpath;
+  }
+
   static std::map<int, std::vector<int>> loadChannelMap(const std::string& path) {
   std::map<int, std::vector<int>> result;
   if (path.empty()) return result;
   boost::property_tree::ptree pt;
-  boost::property_tree::read_json(path, pt);
+  boost::property_tree::read_json(resolveDataFile(path), pt);
   for (auto const& kv : pt) {
     int larsoft_ch = std::stoi(kv.first);
     auto const& value = kv.second;
@@ -94,18 +108,20 @@ namespace opdet {
     fWaveformSP_Apsaia.resize(nChannels, std::vector<double>(pulseSize));
     fWaveformSP_Arara.resize(nChannels, std::vector<double>(pulseSize));
 
+    // HD tool and ARARA HD templates are used by both SER models
+    fPMTHDOpticalWaveformsPtr = art::make_tool<opdet::HDOpticalWaveform>(fParams.HDOpticalWaveformParams);
+    fWaveformSP_Arara_HD.resize(nChannels);
+
     if(fParams.ArapucaSinglePEmodel) {
 
             // --- ARARA: try per-channel data-driven SER from Jorge, fall back to legacy ---
-      fPMTHDOpticalWaveformsPtr = art::make_tool<opdet::HDOpticalWaveform>(fParams.HDOpticalWaveformParams);
-      fWaveformSP_Arara_HD.resize(nChannels);
 
       TFile* fileArara = nullptr;
       TH1F* hFallbackArara = nullptr;
       bool useAraraData = false;
 
         if(!fParams.AraraDataFile.empty()) {
-          fileArara = TFile::Open(fParams.AraraDataFile.c_str(), "READ");
+          fileArara = TFile::Open(resolveDataFile(fParams.AraraDataFile).c_str(), "READ");
           if(fileArara && !fileArara->IsZombie()) {
             // ARARA histograms live at the file root (no subdirectory, unlike APSAIA).
             // Use the first "SER_ch" histogram as fallback for missing channels.
@@ -165,7 +181,7 @@ namespace opdet {
     mf::LogDebug("DigiArapucaSBNDAlg") << "HD wvfs size: " << fWaveformSP_Arara_HD[0][0].size();
 
 
-    TFile* fileApsaia = TFile::Open(fParams.ApsaiaDataFile.c_str(), "READ");
+    TFile* fileApsaia = TFile::Open(resolveDataFile(fParams.ApsaiaDataFile).c_str(), "READ");
     TDirectoryFile* dir = (TDirectoryFile*)fileApsaia->Get("callosana");
     TH1F* hFallback = (TH1F*)dir->Get("hAverageWaveform_1PE_0");
 
@@ -208,10 +224,15 @@ namespace opdet {
     }
     else {
       mf::LogDebug("DigiArapucaSBNDAlg") << " using ideal pe response";
+      // ARARA uses the HD path: build the analytical pulse at HD sampling
+      const double resHD = fParams.HDOpticalWaveformParams.get<double>("ResolutionIncrease");
+      std::vector<double> pulseHD(static_cast<size_t>(pulseSize * resHD));
+      Pulse1PE(pulseHD, fSampling * resHD);
       for(size_t ich = 0; ich < nChannels; ich++) {
         Pulse1PE(fWaveformSP_Apsaia[ich], fSampling);
         Pulse1PE(fWaveformSP_Arara[ich],  fSampling);
-    }
+        fPMTHDOpticalWaveformsPtr->produceSER_HD(fWaveformSP_Arara_HD[ich], pulseHD);
+      }
   }
     file->Close();
   }
