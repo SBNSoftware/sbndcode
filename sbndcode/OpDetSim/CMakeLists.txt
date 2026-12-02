@@ -9,7 +9,7 @@ cet_build_plugin( sbndPDMapAlg art::tool
                     lardataobj::RawData
                     lardata::DetectorInfoServices_DetectorClocksServiceStandard_service
                     larpandora::LArPandoraInterface
-                    sbncode::OpDet_PDMapAlgSimple_tool
+                    sbncode::OpDet_PDMapAlg
                     sbndcode_Utilities_SignalShapingServiceSBND_service
                     nurandom::RandomUtils_NuRandomService_service
                     art::Framework_Services_Optional_RandomNumberGenerator_service
@@ -178,6 +178,7 @@ install_source()
 cet_enable_asserts()
 add_subdirectory(PMTAlg)
 add_subdirectory(HDWvf)
+add_subdirectory(PMTPulseOscillations)
 
 # install sbnd_pds_mapping.json with mapping of the photon detectors
 install_fw(LIST sbnd_pds_mapping.json apsaia_larsoft_to_daq.json arara_larsoft_to_daq.json)

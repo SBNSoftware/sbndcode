@@ -3,7 +3,7 @@
 #include "rootoutput_sbnd.fcl"
 #include "crtrecoproducers_sbnd.fcl"
 #include "crtana_sbnd.fcl"
-#include "crtgeoservice_sbnd.fcl"
+#include "crt_services_sbnd.fcl"
 
 process_name: CRTRecoAna
 
@@ -11,8 +11,8 @@ services:
 {
   TFileService: { fileName: "crtana_sbnd.root" }
   @table::sbnd_basic_services
+  @table::crt_services_sbnd
   ParticleInventoryService: @local::standard_particleinventoryservice
-  CRTGeoService:            @local::crtgeoservice_sbnd
 }
 
 source:
@@ -37,6 +37,7 @@ physics:
     crtclustering:  @local::crtclusterproducer_sbnd
     crtspacepoints: @local::crtspacepointproducer_sbnd
     crttracks:      @local::crttrackproducer_sbnd
+    crtblobs:       @local::crtblobproducer_sbnd
   }
 
   analyzers:
@@ -44,10 +45,13 @@ physics:
     crtana: @local::crtana_sbnd
   }
 
-  reco:    [ crtstrips, crtclustering, crtspacepoints, crttracks ]
+  reco:    [ crtstrips, crtclustering, crtspacepoints, crttracks, crtblobs ]
   ana:     [ crtana ]
   stream1: [ out1 ]
 
   trigger_paths: [ reco ]
   end_paths:     [ ana, stream1 ]
 }
+
+physics.analyzers.crtana.HasBlobs: true
+physics.analyzers.crtana.NoTPC:    true
