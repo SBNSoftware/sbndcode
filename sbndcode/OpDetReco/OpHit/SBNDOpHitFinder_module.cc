@@ -62,11 +62,6 @@ namespace {
     else
       return new T(hit_alg_pset, nullptr);
   }
-    // Treat all X-ARAPUCA electronics variants (Arara, Apsaia, legacy Daphne alias)
-  // as equivalent: all run on V1740 at 62.5 MHz.
-  inline bool isXArapucaElectronics(const std::string& e) {
-    return e == "Arara" || e == "Apsaia" || e == "Daphne";
-  }
 }
 
 namespace opdet {
@@ -254,7 +249,7 @@ namespace opdet {
                                                                                        optical_clock_daphne,
                                                                                        clockData_CAEN.TriggerClock(),
                                                                                        clockData_CAEN.ExternalClock());
-    detinfo::DetectorClocksData const& clockData = isXArapucaElectronics(fElectronics) ? clockData_Daphne : clockData_CAEN;
+    detinfo::DetectorClocksData const& clockData = (fElectronics=="Daphne") ?  clockData_Daphne : clockData_CAEN;
     // std::cout<<"@rodrigoa debug: frecuencies "<<clockData_Daphne.OpticalClock().Frequency()<<"  "<<clockData.OpticalClock().Frequency()<<std::endl;
     //
     // Get the pulses from the event
@@ -357,11 +352,10 @@ namespace opdet {
       std::vector<int> ch_v;
       // std::cout<<"@rodrigoa debug: Electronics="<<fElectronics<<std::endl;
 
-      if (isXArapucaElectronics(fElectronics)){
-        //take only X-ARAPUCA channels (62.5 MHz, V1740) — currently all labelled as "daphne" in the PDS map
+      if (fElectronics=="Daphne"){
+        //take only daphne xarapuca channels (62.5 Mhz) for now ~rodrigoa
         ch_v = _pds_map.getChannelsOfType(name, "daphne");
-      }
-      else{
+      }else{
         ch_v = _pds_map.getChannelsOfType(name);
       }
       out_ch_v.insert(out_ch_v.end(), ch_v.begin(), ch_v.end());

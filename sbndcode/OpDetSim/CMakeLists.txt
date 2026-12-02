@@ -158,10 +158,9 @@ set (
 
 
 
-#cet_build_plugin(opHitFinderSBND art::module SOURCE opHitFinderSBND_module.cc LIBRARIES ${MODULE_LIBRARIES})
+cet_build_plugin(opHitFinderSBND art::module SOURCE opHitFinderSBND_module.cc LIBRARIES ${MODULE_LIBRARIES})
 cet_build_plugin(opDetDigitizerSBND art::module SOURCE opDetDigitizerSBND_module.cc LIBRARIES ${MODULE_LIBRARIES} ${OTHER_LIBRARIES})
 cet_build_plugin(wvfAna art::module SOURCE wvfAna_module.cc LIBRARIES ${MODULE_LIBRARIES})
-cet_build_plugin(SinglePESource art::module SOURCE SinglePESource_module.cc LIBRARIES ${MODULE_LIBRARIES})
 cet_build_plugin(BeamRatesCalib art::module SOURCE BeamRatesCalib_module.cc LIBRARIES ${MODULE_LIBRARIES} ${OTHER_LIBRARIES})
 #cet_build_plugin(PMTNoiseCounter art::module SOURCE PMTNoiseCounter_module.cc LIBRARIES ${MODULE_LIBRARIES})
 #cet_build_plugin(FlashWithNeutrino art::module SOURCE FlashWithNeutrinoInTPC.cc LIBRARIES ${MODULE_LIBRARIES})
@@ -170,7 +169,7 @@ cet_build_plugin(BeamRatesCalib art::module SOURCE BeamRatesCalib_module.cc LIBR
 #cet_build_plugin(michelETagger art::module SOURCE michelETagger_module.cc LIBRARIES ${MODULE_LIBRARIES})
 cet_build_plugin(TriggerEmulationService art::service SOURCE TriggerEmulationService_service.cc TriggerEmulationService.cc LIBRARIES ${NOSIGNALSHAPE_LIBRARIES})
 #cet_build_plugin(SimpleBeamRateCalibAnalyzer art::module SOURCE SimpleBeamRateCalibAnalyzer_module.cc LIBRARIES ${OTHER_LIBRARIES})
-cet_build_plugin(DumpOpDetPositions art::module SOURCE DumpOpDetPositions_module.cc LIBRARIES ${MODULE_LIBRARIES})
+
 
 install_headers()
 install_fhicl()

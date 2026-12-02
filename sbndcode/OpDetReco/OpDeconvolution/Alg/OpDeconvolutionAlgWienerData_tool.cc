@@ -34,12 +34,6 @@ namespace opdet {
   class OpDeconvolutionAlgWiener;
 }
 
-namespace {
-  inline bool isXArapucaElectronics(const std::string& e) {
-    return e == "Arara" || e == "Apsaia" || e == "Daphne";
-  }
-}
-
 
 class opdet::OpDeconvolutionAlgWiener : opdet::OpDeconvolutionAlg {
 public:
@@ -153,7 +147,7 @@ opdet::OpDeconvolutionAlgWiener::OpDeconvolutionAlgWiener(fhicl::ParameterSet co
 
   auto const clockData = art::ServiceHandle<detinfo::DetectorClocksService const>()->DataForJob();
   fSamplingFreq=clockData.OpticalClock().Frequency()/1000.;//in GHz
-  if (isXArapucaElectronics(fElectronics)) fSamplingFreq=fDaphne_Freq/1000.;  
+  if (fElectronics=="Daphne") fSamplingFreq=fDaphne_Freq/1000.;//in GHz
   auto const* lar_prop = lar::providerFrom<detinfo::LArPropertiesService>();
 
   //Load PMT Calibration Database
