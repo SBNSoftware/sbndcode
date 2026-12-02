@@ -25,7 +25,7 @@ namespace filt{
       std::vector<int> fLepPDGs;
       bool fCC;
       bool fNC;
-
+      bool fKeepEta;
   };
 
 
@@ -42,12 +42,17 @@ namespace filt{
     fLepPDGs = pset.get<std::vector<int>>("LepPDGs");
     fCC = pset.get<bool>("CC");
     fNC = pset.get<bool>("NC");
+    fKeepEta = pset.get<bool>("KeepEta");
   }
 
 
   bool GenNuFilter::filter(art::Event & e){
     //std::vector< art::Handle< std::vector<simb::MCTruth> > > mclists;
     //e.getManyByType(mclists);
+    
+    // initialize final state particle counts
+    int neta = 0;
+
     auto mclists = e.getMany< std::vector<simb::MCTruth> >();
     for (unsigned int i = 0; i < mclists.size() ; i++){
       for (unsigned int j = 0; j < mclists[i]->size(); j++){
@@ -73,6 +78,15 @@ namespace filt{
               if(std::find(fLepPDGs.begin(), fLepPDGs.end(), lepPdg) == fLepPDGs.end()) continue;
             }
           }
+          // Check for specific final state particles
+          size_t npart = mc_truth->NParticles();
+          for (size_t ip = 0; ip < npart; ip++) {
+            auto const &part = mc_truth->GetParticle(ip);
+            if (part.PdgCode() == 221)
+              neta += 1; 
+          } // MC particle loop
+          if (fKeepEta && neta == 0) continue;          
+
           return true;
         }
       }

@@ -16,6 +16,15 @@ sbnd_ccnuefilter:
   LepPDGs:        [11,-11]
 }
 
+sbnd_etafilter:
+{
+  module_type:    GenNuFilter
+  VtxInTPC:       true
+  CC:             true
+  NC:             true
+  LepPDGs:        []
+  KeepEta:        true
+}
 
 standard_crt_trig_filter:
 {
