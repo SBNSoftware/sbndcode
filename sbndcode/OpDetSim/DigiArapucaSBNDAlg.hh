@@ -57,9 +57,9 @@ namespace opdet {
       double FallTime;       // pulse decaying time constant (exponential)
       double ADC;            //voltage to ADC convertion scale
       double Baseline;       //waveform baseline
-      double BaselineRMS;    //Pedestal RMS in ADC counts
+      std::vector<double> BaselineRMS; // Pedestal RMS in ADC counts ([0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA)
+      std::vector<double> CrossTalk;   // probability for producing a signal of 2 PE in response to 1 photon ([0]=APSAIA-HS, [1]=APSAIA-VE, [2]=ARARA)
       double DarkNoiseRate;  //in Hz
-      double CrossTalk;      //probability for producing a signal of 2 PE in response to 1 photon
       double SaturationHigh;     //Saturation in number of p.e.
       double SaturationLow;     //Saturation in number of p.e.
       double DecayTXArapucaVIS; // Decay time of EJ280 in ns
@@ -112,6 +112,11 @@ namespace opdet {
     bool IsApsaiaHS(int ch) const
       {
         return fApsaiaHSChannels.count(ch) > 0;
+      }
+      size_t TypeIndex(int ch) const
+      {
+        if (IsArara(ch)) return 2;
+         return IsApsaiaHS(ch) ? 0 : 1;
       }
 
     void ConstructWaveform(int ch,
@@ -210,8 +215,8 @@ namespace opdet {
     void AddSPE(size_t time_bin, std::vector<double>& wave, const std::vector<double>& fWaveformSP, int nphotons); // add single pulse to auxiliary waveform
     void Pulse1PE(std::vector<double>& wave,const double sampling);
     // void produceSER_HD(std::vector<double> *SER_HD, std::vector<double>& SER);
-    void AddLineNoise(std::vector<double>& wave);
-    void AddDarkNoise(std::vector<double>& wave , std::vector<double>& WaveformSP);
+    void AddLineNoise(std::vector<double>& wave, double rms);
+    void AddDarkNoise(std::vector<double>& wave, std::vector<double>& WaveformSP, double crossTalk);
     double FindMinimumTime(sim::SimPhotons const& simphotons);
     double FindMinimumTimeLite(std::map< int, int > const& photonMap);
     void CreateSaturation(std::vector<double>& wave);//Including saturation effects
@@ -269,7 +274,7 @@ namespace opdet {
         Comment("Waveform baseline in ADC")
       };
 
-      fhicl::Atom<double> baselineRMS {
+      fhicl::Sequence<double, 3> baselineRMS {
         Name("ArapucaBaselineRMS"),
         Comment("RMS of the electronics noise fluctuations in ADC counts")
       };
@@ -279,7 +284,7 @@ namespace opdet {
         Comment("Dark noise rate in Hz")
       };
 
-      fhicl::Atom<double> crossTalk {
+      fhicl::Sequence<double, 3> crossTalk {
         Name("CrossTalk"),
         Comment("Probability for producing a signal of 2 PE in response to 1 photon")
       };

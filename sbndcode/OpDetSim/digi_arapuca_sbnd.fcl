@@ -11,9 +11,9 @@ sbnd_digiarapuca_alg:
 
   # For details in the values measured at CIEMAT: https://sbn-docdb.fnal.gov/cgi-bin/sso/ShowDocument?docid=35183
 
-  ArapucaBaselineRMS:        0.65     # 2.6/4 as PMTs with 14bits ADC have 4 ADC counts and most XA channels will be 12 bits
+  ArapucaBaselineRMS:        [0.53, 0.53, 1.2]  # ADC, [APSAIA-HS, APSAIA-VE, ARARA]. APSAIA: run 19936 (APSAIA technote, Figs. 9-10). ARARA: baseline std from the ARARA gain calibration (Calibration meeting 09/24/26)
   ArapucaDarkNoiseRate:      10.0    #in Hz
-  CrossTalk:                 0.424   #measured at CIEMAT, SensL SiPMs at 5.75 OV
+  CrossTalk:                 [0.07, 0.04, 0.424]  # [APSAIA-HS, APSAIA-VE, ARARA]. APSAIA: Hamamatsu datasheets at 25 C (APSAIA technote, Tab. 1). ARARA: measured at CIEMAT, SensL at 5.75 V OV (operation is ~4.4 V)
   ArapucaBaseline:           700     #supposing a 12-bits ADC and 20% overshoot, 4069/6 ~700 
   ArapucaPulseLength:        4000.0  #ns
   ArapucaPeakTime:           260.0   #ns
@@ -24,7 +24,7 @@ sbnd_digiarapuca_alg:
   ArapucaSaturationLow:      0.      #ADC saturation for 12 bit ADCs, low limit
   XArapucaVUVEffVUV:         [ 0.01832, 0.01736, 0.01304 ]  # PDE 127 nm x 0.8 (APA mesh). Thesis Tab. 3.7: HS Hamamatsu 3 V, VE Hamamatsu 2.5 V; ARARA Onsemi at the calibrated OV ~4.4 V (interpolated 4.25-5.75 V)
   XArapucaVUVEffVis:         [ 0.00284, 0.00259, 0.00221 ]  # PDE 420 nm (SBND AOI) x 0.8 x 0.79 (APA mesh, CPA TPB area). Thesis Tab. 3.9, same OVs
-  XArapucaVISEff:            [ 0.01264, 0.01264, 0.01264 ]  # uncoated XA not measured in the thesis: upstream 2.00% x 0.8 x 0.79
+  XArapucaVISEff:            [ 0.01264, 0.01264, 0.01264 ]  # 2.00% x 0.8 x 0.79 (APA mesh, CPA TPB area): nominal value, not measured for uncoated X-ARAPUCAs
   DecayTXArapucaVIS:         8.5     # decay time of EJ280 in ns
   ArapucaDataFile: "OpDetSim/digi_arapuca_sbnd.root"
   ApsaiaDataFile:  "OpDetSim/apsaia_ser_adc.root"

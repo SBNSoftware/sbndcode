@@ -277,7 +277,7 @@ namespace opdet {
       if(fFlatGen.fire(1.0) < fXArapucaVUVEffVUV[idx]) {
         double tphoton = (fTimeXArapucaVUV->fire()) + auxphotons[j].Time - start_time;
         if(tphoton < 0.) continue;
-        if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+        if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
         else nCT = 1;
         size_t timeBin    = std::floor(tphoton * fSampling);
         double timeBin_HD = tphoton * fSampling;
@@ -296,7 +296,7 @@ namespace opdet {
       if(fFlatGen.fire(1.0) < fXArapucaVUVEffVis[idx]) {
         double tphoton = auxphotons[j].Time + fTimeTPB->fire() - start_time;
         if(tphoton < 0.) continue;
-        if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+        if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
         else nCT = 1;
         size_t timeBin    = std::floor(tphoton * fSampling);
         double timeBin_HD = tphoton * fSampling;
@@ -308,8 +308,8 @@ namespace opdet {
       }
     }
 
-    if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)]);
-    else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0]);
+    if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)], fParams.CrossTalk[TypeIndex(ch)]);
+    else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0], fParams.CrossTalk[TypeIndex(ch)]);
     CreateSaturation(wave);
     waveform = std::vector<short unsigned int>(wave.begin(), wave.end());
   }
@@ -348,7 +348,7 @@ namespace opdet {
         if(fFlatGen.fire(1.0) < fXArapucaVUVEffVUV[idx]) {
           double tphoton = (fTimeXArapucaVUV->fire()) + simphotons[i].Time - t_min;
           if(tphoton < 0.) continue;
-          if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+          if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
           else nCT = 1;
           size_t timeBin    = std::floor(tphoton * fSampling);
           double timeBin_HD = tphoton * fSampling;
@@ -365,7 +365,7 @@ namespace opdet {
         if(fFlatGen.fire(1.0) < fXArapucaVISEff[idx]) {
           double tphoton = fExponentialGen.fire(fParams.DecayTXArapucaVIS) + simphotons[i].Time - t_min + fTimeTPB->fire();
           if(tphoton < 0.) continue;
-          if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+          if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
           else nCT = 1;
           size_t timeBin    = std::floor(tphoton * fSampling);
           double timeBin_HD = tphoton * fSampling;
@@ -380,10 +380,10 @@ namespace opdet {
     else {
       throw cet::exception("DigiARAPUCASBNDAlg") << "Wrong pdtype: " << pdtype << std::endl;
     }
-    if(fParams.BaselineRMS > 0.0) AddLineNoise(wave);
+    if(fParams.BaselineRMS[TypeIndex(ch)] > 0.0) AddLineNoise(wave, fParams.BaselineRMS[TypeIndex(ch)]);
     if(fParams.DarkNoiseRate > 0.0) {
-      if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)]);
-      else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0]);
+      if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)], fParams.CrossTalk[TypeIndex(ch)]);
+      else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0], fParams.CrossTalk[TypeIndex(ch)]);
     }
     CreateSaturation(wave);
   }
@@ -408,10 +408,10 @@ namespace opdet {
     else {
       throw cet::exception("DigiARAPUCASBNDAlg") << "Wrong pdtype: " << pdtype << std::endl;
     }
-    if(fParams.BaselineRMS > 0.0) AddLineNoise(wave);
+    if(fParams.BaselineRMS[TypeIndex(ch)] > 0.0) AddLineNoise(wave, fParams.BaselineRMS[TypeIndex(ch)]);
     if(fParams.DarkNoiseRate > 0.0) {
-      if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)]);
-      else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0]);
+      if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)], fParams.CrossTalk[TypeIndex(ch)]);
+      else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0], fParams.CrossTalk[TypeIndex(ch)]);
     }
     CreateSaturation(wave);
   }
@@ -441,7 +441,7 @@ namespace opdet {
           tphoton += directPhotons.first - start_time;
           if(tphoton < 0.) continue;
           int nCT = 1;
-          if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+          if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
           size_t timeBin    = std::floor(tphoton * fSampling);
           double timeBin_HD = tphoton * fSampling;
           size_t wvf_shift  = fPMTHDOpticalWaveformsPtr->TimeBinShift(timeBin_HD);
@@ -462,7 +462,7 @@ namespace opdet {
           tphoton += reflectedPhotons.first - start_time + fTimeTPB->fire();
           if(tphoton < 0.) continue;
           int nCT = 1;
-          if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+          if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
           size_t timeBin    = std::floor(tphoton * fSampling);
           double timeBin_HD = tphoton * fSampling;
           size_t wvf_shift  = fPMTHDOpticalWaveformsPtr->TimeBinShift(timeBin_HD);
@@ -474,10 +474,10 @@ namespace opdet {
       }
     }
 
-    if(fParams.BaselineRMS > 0.0) AddLineNoise(wave);
+    if(fParams.BaselineRMS[TypeIndex(ch)] > 0.0) AddLineNoise(wave, fParams.BaselineRMS[TypeIndex(ch)]);
     if(fParams.DarkNoiseRate > 0.0) {
-      if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)]);
-      else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0]);
+      if(!is_Arara) AddDarkNoise(wave, fWaveformSP_Apsaia[std::min((size_t)ch, fWaveformSP_Apsaia.size()-1)], fParams.CrossTalk[TypeIndex(ch)]);
+      else          AddDarkNoise(wave, fWaveformSP_Arara_HD[std::min((size_t)ch, fWaveformSP_Arara_HD.size()-1)][0], fParams.CrossTalk[TypeIndex(ch)]);
     }
     CreateSaturation(wave);
     waveform = std::vector<short unsigned int>(wave.begin(), wave.end());
@@ -505,7 +505,7 @@ namespace opdet {
         tphoton += photonMember.first - t_min;
         if(tphoton < 0.) continue;
         int nCT = 1;
-        if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+        if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
         size_t timeBin    = std::floor(tphoton * fSampling);
         double timeBin_HD = tphoton * fSampling;
         size_t wvf_shift  = fPMTHDOpticalWaveformsPtr->TimeBinShift(timeBin_HD);
@@ -538,7 +538,7 @@ namespace opdet {
         tphoton = fExponentialGen.fire(fParams.DecayTXArapucaVIS);
         tphoton += photonMember.first - t_min + fTimeTPB->fire();
         if(tphoton < 0.) continue;
-        if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+        if(fParams.CrossTalk[TypeIndex(ch)] > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk[TypeIndex(ch)]) nCT = 2;
         else nCT = 1;
         size_t timeBin    = std::floor(tphoton * fSampling);
         double timeBin_HD = tphoton * fSampling;
@@ -583,20 +583,20 @@ namespace opdet {
     std::replace_if(wave.begin(), wave.end(), [&](auto w){ return w < fADCSaturationLow;  }, fADCSaturationLow);
   }
 
-  void DigiArapucaSBNDAlg::AddLineNoise(std::vector<double>& wave)
+  void DigiArapucaSBNDAlg::AddLineNoise(std::vector<double>& wave, double rms)
   {
     std::transform(wave.begin(), wave.end(), wave.begin(),
-                   [this](double w) -> double { return w + fGaussQGen.fire(0., fParams.BaselineRMS); });
+                   [this, rms](double w) -> double { return w + fGaussQGen.fire(0., rms); });
   }
 
-  void DigiArapucaSBNDAlg::AddDarkNoise(std::vector<double>& wave, std::vector<double>& WaveformSP)
+  void DigiArapucaSBNDAlg::AddDarkNoise(std::vector<double>& wave, std::vector<double>& WaveformSP, double crossTalk)
   {
     int nCT;
     double mean = 1000000000.0 / fParams.DarkNoiseRate;
     double darkNoiseTime = fExponentialGen.fire(mean);
     while(darkNoiseTime < wave.size()) {
       size_t timeBin = std::round(darkNoiseTime);
-      if(fParams.CrossTalk > 0.0 && fFlatGen.fire(1.0) < fParams.CrossTalk) nCT = 2;
+      if(crossTalk > 0.0 && fFlatGen.fire(1.0) < crossTalk) nCT = 2;
       else nCT = 1;
       if(timeBin < wave.size()) AddSPE(timeBin, wave, WaveformSP, nCT);
       darkNoiseTime += fExponentialGen.fire(mean);
@@ -642,8 +642,6 @@ namespace opdet {
     fBaseConfig.FallTime              = config.fallTime();
     fBaseConfig.MeanAmplitude         = config.meanAmplitude();
     fBaseConfig.DarkNoiseRate         = config.darkNoiseRate();
-    fBaseConfig.BaselineRMS           = config.baselineRMS();
-    fBaseConfig.CrossTalk             = config.crossTalk();
     fBaseConfig.PulseLength           = config.pulseLength();
     fBaseConfig.PeakTime              = config.peakTime();
     fBaseConfig.DecayTXArapucaVIS     = config.decayTXArapucaVIS();
@@ -658,6 +656,12 @@ namespace opdet {
     fBaseConfig.MakeAmpFluctuations   = config.makeAmpFluctuations();
     fBaseConfig.AmpFluctuation        = config.ampFluctuation();
     fBaseConfig.nChannels             = config.nChannels();
+    fBaseConfig.BaselineRMS.clear();
+    for(size_t i = 0; i < 3; i++)
+      fBaseConfig.BaselineRMS.push_back(config.baselineRMS(i));
+    fBaseConfig.CrossTalk.clear();
+    for(size_t i = 0; i < 3; i++)
+      fBaseConfig.CrossTalk.push_back(config.crossTalk(i));
     config.hdOpticalWaveformParams.get_if_present(fBaseConfig.HDOpticalWaveformParams);
   }
 
