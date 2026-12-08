@@ -180,4 +180,4 @@ add_subdirectory(HDWvf)
 add_subdirectory(PMTPulseOscillations)
 
 # install sbnd_pds_mapping.json with mapping of the photon detectors
-install_fw(LIST sbnd_pds_mapping.json)
+install_fw(LIST sbnd_pds_mapping.json apsaia_larsoft_to_daq.json arara_larsoft_to_daq.json)
