@@ -23,9 +23,7 @@ TPCLinesAlgo::TPCLinesAlgo(TPCLinesAlgoPsetType tpcLinesAlgoPset, FRANSPsetType 
     fTrackFinder(tpcLinesAlgoPset.TrackFinderAlgorithmPset),
     fVertexFinder(tpcLinesAlgoPset.VertexFinderAlgorithmPset),
     fFRANSAlgo(fransPset, tpcLinesAlgoPset.View),
-    fTriangleCalo(tpcLinesAlgoPset.CaloAlgorithmPset),
     fHasTriangle(false),
-    fDisplay(TPCLinesDisplay(tpcLinesAlgoPset.Verbose>0, tpcLinesAlgoPset.OutputPath)),
     fBadChannelsTPC0({4802, 4803, 4804, 4805, 4806, 4807}),
     fBadChannelsTPC1({10440, 10441, 10442, 10443, 10444, 10445})
 {
@@ -44,24 +42,6 @@ int TPCLinesAlgo::GetNOverlappedChannelsWithAPABadChannels(int ch1, int ch2){
     }
 
     return nOverlappedChannels;
-}
-
-
-//----------------------------------------------------------------------
-// Display function
-void TPCLinesAlgo::Display(std::string name, TCanvas *canvas, TCanvas *canvasCalo, TCanvas *canvasFRANS){
-
-    std::vector<SHit> hitList = fHitList;
-    hitList.insert(hitList.end(), fHitListOutROI.begin(), fHitListOutROI.end());
-
-    fDisplay.Show(false, name, hitList, LineEquation(0, 0), fUnmatchedHits, fFinalTrackList, fMainDirection, fAngleList, fVertex, fVertexTrue, fOrigins, canvas);
-
-    if(fHasTriangle){
-        //fTriangleCalo.Display(canvasCalo);
-        fFRANSAlgo.Display(canvasFRANS);
-    }
-
-    return;
 }
 
 
@@ -611,11 +591,6 @@ void TPCLinesAlgo::AnaView(std::string eventLabel)
     std::vector<SHit> discardedHits;
     std::vector<SLinearCluster> finalLinearClusterV;
 
-
-    if(fTPCLinesPset.Verbose>=2){
-        fDisplay.Show(true, "Input hits", fHitList, LineEquation(-1, -1));
-    }
-
     for(std::pair<int, int> clusterPair: fClusterIdCounter){
             
         //std::vector<SHit> hitListForHough = fHitList;
@@ -813,10 +788,6 @@ void TPCLinesAlgo::AnaView(std::string eventLabel)
             NewTrackList[ix].FillResidualHits(fTPCLinesPset.CustomKinkPoint);
             NewTrackList[ix].AssignId(ix);
         }
-
-        // Display
-        if(fTPCLinesPset.Verbose>=2)
-            fDisplay.Show(true, "Reconstructed line clusters", fHitList, LineEquation(-1, -1), {}, NewTrackList);
         
 
         // -- Find secondary vertices
@@ -996,42 +967,6 @@ STriangle TPCLinesAlgo::FillLambdaRecoVariables(LambdaRecoVariables &lambdaRecoV
         lambdaRecoVariables.fNFreeHits = nFreeHits;
 
         lambdaRecoVariables.fNMaxDirtUnassociatedHits = std::max(nUnassociatedHits, nDirtHitsInTriangle);
-
-
-        // // --- Triangle calorimetry ---
-        // fTriangleCalo.SetTriangle(bestTriangle);
-        // fTriangleCalo.JointFitAnalysis();
-
-        // lambdaRecoVariables.fAnglePassFit = fTriangleCalo.PassFit();
-        // lambdaRecoVariables.fAngleTwoLinesChi2 = fTriangleCalo.TwoLinesChi2();
-        // lambdaRecoVariables.fAngleNVertexHits = fTriangleCalo.NVertexHits();
-        // lambdaRecoVariables.fAngleNBulkHits = fTriangleCalo.NBulkHits();
-        // lambdaRecoVariables.fAngleVertexHitIntegralRatio = fTriangleCalo.VertexHitIntegralRatio();
-        // lambdaRecoVariables.fAngleVertexHitIntegralDifference = fTriangleCalo.VertexHitIntegralDifference();
-        // lambdaRecoVariables.fAngleVertexHitIntegralRelativeDifference = fTriangleCalo.VertexHitIntegralRelativeDifference();
-        // lambdaRecoVariables.fAngleTrackLength1 = fTriangleCalo.TrackLength1();
-        // lambdaRecoVariables.fAngleTrackLength2 = fTriangleCalo.TrackLength2();
-        // lambdaRecoVariables.fAngleTrackLengthRatio = fTriangleCalo.TrackLengthRatio();
-        // lambdaRecoVariables.fAngleResidualRange1RMS = fTriangleCalo.ResidualRange1RMS();
-        // lambdaRecoVariables.fAngleResidualRange2RMS = fTriangleCalo.ResidualRange2RMS();
-        // lambdaRecoVariables.fAngleResidualRangeMinRMS = fTriangleCalo.ResidualRangeMinRMS();
-        // lambdaRecoVariables.fAngleResidualRangeMaxRMS = fTriangleCalo.ResidualRangeMaxRMS();
-        // lambdaRecoVariables.fAngleResidualRange1AngleRMS = fTriangleCalo.ResidualRange1AngleRMS();
-        // lambdaRecoVariables.fAngleResidualRange2AngleRMS = fTriangleCalo.ResidualRange2AngleRMS();
-        // lambdaRecoVariables.fAngleResidualRangeMinAngleRMS = fTriangleCalo.ResidualRangeMinAngleRMS();
-        // lambdaRecoVariables.fAngleResidualRangeMaxAngleRMS = fTriangleCalo.ResidualRangeMaxAngleRMS();
-        // lambdaRecoVariables.fAngleChargeRatioAverage = fTriangleCalo.ChargeRatioAverage();
-        // lambdaRecoVariables.fAngleChargeDifferenceAverage = fTriangleCalo.ChargeDifferenceAverage();
-        // lambdaRecoVariables.fAngleChargeRelativeDifferenceAverage = fTriangleCalo.ChargeRelativeDifferenceAverage();
-        // lambdaRecoVariables.fAnglePassChargeFit = fTriangleCalo.PassChargeFit();
-        // lambdaRecoVariables.fAngleBandOverlap = fTriangleCalo.BandOverlap();
-        // lambdaRecoVariables.fAngleBandCrossHits = fTriangleCalo.BandCrossHits();
-        // lambdaRecoVariables.fAngleChargeRatioFit = fTriangleCalo.ChargeRatioFit();
-        // lambdaRecoVariables.fAngleChargeDifferenceFit = fTriangleCalo.ChargeDifferenceFit();
-        // lambdaRecoVariables.fAngleChargeRelativeDifferenceFit = fTriangleCalo.ChargeRelativeDifferenceFit();
-        // lambdaRecoVariables.fAngleChargeRatioIntegral = fTriangleCalo.ChargeRatioIntegral();
-        // lambdaRecoVariables.fAngleChargeDifferenceIntegral = fTriangleCalo.ChargeDifferenceIntegral();
-        // lambdaRecoVariables.fAngleChargeRelativeDifferenceIntegral = fTriangleCalo.ChargeRelativeDifferenceIntegral();
 
         return bestTriangle;
     }

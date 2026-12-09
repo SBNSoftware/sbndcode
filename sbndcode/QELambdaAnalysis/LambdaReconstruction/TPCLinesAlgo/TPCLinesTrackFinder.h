@@ -34,7 +34,6 @@
 
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesParameters.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDBSCAN.h"
-#include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDisplay.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDirectionRecoUtils.h"
 
 #else
@@ -46,7 +45,6 @@
 
 #include "TPCLinesParameters.h"
 #include "TPCLinesDBSCAN.h"
-#include "TPCLinesDisplay.h"
 #include "TPCLinesDirectionRecoUtils.h"
 #endif
 
@@ -73,9 +71,6 @@ class TPCLinesTrackFinder {
         std::vector<SLinearCluster> CaptureMissingHits(std::vector<SLinearCluster> trackV, std::vector<SHit> hitList);
 
         std::vector<SLinearCluster> MakeTrack(std::vector<SLinearCluster> linearClusterList);
-
-        // Display app directory
-        TPCLinesDisplay fDisplay;
 
 
     public:
