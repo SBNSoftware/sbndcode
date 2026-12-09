@@ -16,6 +16,7 @@ physics.producers.cafmaker.TPCPMTBarycenterMatchLabel: "tpcpmtbarycentermatching
 physics.producers.cafmaker.CVNLabel: "cvnSCE"
 physics.producers.cafmaker.LightCaloLabel: "lightcaloSCE"
 physics.producers.cafmaker.CorrectedOpFlashLabel: "lightpropagationcorrectionSCE"
+physics.producers.cafmaker.LightCaloLabel: "lightcaloSCE"
 
 physics.producers.cnnid.WireLabel: "sptpc2d:dnnsp"
 physics.producers.cafmaker.BlipTag: "blipreco"

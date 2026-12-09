@@ -21,7 +21,6 @@
 #include "SBNDCVNMapper.fcl"
 #include "blipreco_configs.fcl"
 #include "lightcalo_sbnd.fcl"
-#include "sbnd_lightpropagationcorrection_config.fcl"
 
 BEGIN_PROLOG
 
