@@ -13,8 +13,7 @@
 //----------------------------------------------------------------------
 // Constructor
 TPCLinesTrackFinder::TPCLinesTrackFinder(TrackFinderAlgorithmPsetType tpcLinesTrackFinderPset):
-    fTPCLinesTrackFinderPset(tpcLinesTrackFinderPset),
-    fDisplay(TPCLinesDisplay(tpcLinesTrackFinderPset.Verbose>0))
+    fTPCLinesTrackFinderPset(tpcLinesTrackFinderPset)
 {}
 
 
@@ -428,14 +427,6 @@ std::vector<SLinearCluster> TPCLinesTrackFinder::ReconstructTracksFromHoughDirec
     double hitDensity = GetHitLinearDensity(hitHoughTubeList);
     if(fTPCLinesTrackFinderPset.Verbose>=2)  std::cout<<"    Hit density:"<<hitDensity<<std::endl;
     
-    
-
-    //::DISPLAY
-    if(fTPCLinesTrackFinderPset.Verbose>=2){
-        fDisplay.Show(true, "Pre-hough direction", hitList, LineEquation(0, -1));
-        fDisplay.Show(true, "Hough direction", hitList, houghLine, hitHoughTubeList);
-    }
-    
     //---------- PCA tube block
     // Get hits in the refined PCA direction
     TPCLinesPCA pcaAlgo;
@@ -454,12 +445,6 @@ std::vector<SLinearCluster> TPCLinesTrackFinder::ReconstructTracksFromHoughDirec
     if(pcaCluster.NHits()< fTPCLinesTrackFinderPset.MinTrackHits){
         return {};
     }
-
-    //::DISPLAY
-    if(fTPCLinesTrackFinderPset.Verbose>=2){
-        fDisplay.Show(true, "PCA direction", hitList, pcaLine, hitPCATubeList);
-    }
-
 
     //---------- Connectedness clusters block
     if(fTPCLinesTrackFinderPset.Verbose>=2) {
@@ -482,11 +467,6 @@ std::vector<SLinearCluster> TPCLinesTrackFinder::ReconstructTracksFromHoughDirec
         connectedLinearClustersV = Get2DClusters(pcaClusterHits, epsilon, fTPCLinesTrackFinderPset.MinClusterHits, "DistanceWidth");
     }
 
-    //::DISPLAY
-    if(fTPCLinesTrackFinderPset.Verbose>=2){
-        fDisplay.Show(true, "DBSCAN clusters: connectedness", hitList, pcaLine, hitPCATubeList, connectedLinearClustersV);
-    }
-
     // Capture missing hits by the original PCA direction
     if(fTPCLinesTrackFinderPset.CaptureMissingHits==true and hitPCAOutTubeList.size()>1){
         if(fTPCLinesTrackFinderPset.Verbose>=2)  std::cout<<"Trying to merge additional hits out of the main tube\n";
@@ -494,10 +474,6 @@ std::vector<SLinearCluster> TPCLinesTrackFinder::ReconstructTracksFromHoughDirec
         connectedLinearClustersV = CaptureMissingHits(connectedLinearClustersV, unmatchedHits);
     }
     
-    //::DISPLAY
-    if(fTPCLinesTrackFinderPset.Verbose>=2){
-        fDisplay.Show(true, "DBSCAN clusters: connectedness", hitList, houghLine, hitPCATubeList, connectedLinearClustersV);
-    }
     
     //---------- Compactness clusters block
     // Vector to store the compact clusters
@@ -600,11 +576,6 @@ std::vector<SLinearCluster> TPCLinesTrackFinder::ReconstructTracksFromHoughDirec
 
             finalClustersV.clear();
             finalClustersV = finalCompactLinearClustersV;
-        }
-
-        //::DISPLAY
-        if(fTPCLinesTrackFinderPset.Verbose>=2){
-            fDisplay.Show(true, "DBSCAN clusters: compactness", hitList, pcaLine, hitPCATubeList, finalClustersV);
         }
 
     }

@@ -26,8 +26,6 @@
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesHough.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesTrackFinder.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesVertexFinder.h"
-#include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCSimpleCalo.h"
-#include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDisplay.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDirectionRecoUtils.h"
 
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/FRANS/ChargeDensity.h"
@@ -44,8 +42,6 @@
 #include "TPCLinesHough.h"
 #include "TPCLinesTrackFinder.h"
 #include "TPCLinesVertexFinder.h"
-#include "TPCSimpleCalo.h"
-#include "TPCLinesDisplay.h"
 #include "TPCLinesDirectionRecoUtils.h"
 
 #include "ChargeDensity.h"
@@ -93,15 +89,7 @@ class TPCLinesAlgo {
         // FRANS
         ChargeDensity fFRANSAlgo;
 
-        // Calorimetry
-        STriangleCalo fTriangleCalo;
-
         bool fHasTriangle;
-
-
-        // Display app directory
-        TPCLinesDisplay fDisplay;
-        std::string fDisplayAppPath;
 
         int GetWireDistance(int ch1, int ch2);
 
@@ -156,9 +144,6 @@ class TPCLinesAlgo {
         // Get reco event
         SEvent GetRecoEvent() { return fRecoEvent; };
         SPoint GetMainVertex() { return fMainVertex; };
-
-        // --- Display function ---
-        void Display(std::string name, TCanvas *canvas = nullptr, TCanvas *canvasCalo = nullptr, TCanvas *canvasFRANS = nullptr);
 
         
 };
