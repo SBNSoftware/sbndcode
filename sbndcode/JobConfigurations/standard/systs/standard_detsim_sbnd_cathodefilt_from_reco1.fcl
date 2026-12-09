@@ -1,0 +1,9 @@
+#
+# DENT detsim stage for the chain started from a scrubbed CV reco1 file.
+# The process name must differ from "DetSim", which is still in the input
+# file's process history.
+#
+
+#include "standard_detsim_sbnd_cathodefilt.fcl"
+
+process_name: DetSimDENT

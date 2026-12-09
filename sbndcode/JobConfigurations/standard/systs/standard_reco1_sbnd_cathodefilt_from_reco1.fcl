@@ -1,0 +1,9 @@
+#
+# reco1 for the DENT chain started from a scrubbed CV reco1 file.
+# The process name must differ from "Reco1", which is still in the input
+# file's process history.
+#
+
+#include "standard_reco1_sbnd_cathodefilt.fcl"
+
+process_name: Reco1DENT
