@@ -9,7 +9,6 @@ if(DEFINED ENV{LARSOFT_VERSION})
         
         SOURCE
           FRANSObj.cpp
-          FRANSTree.cpp
           ChargeDensity.cpp
           LeastSquares.h
           VertexView.h
@@ -36,8 +35,6 @@ add_library(frans_library
   ChargeDensity.cpp
   ChargeDensity.h
   ChargeDensityPset.h
-  FRANSTree.cpp
-  FRANSTree.h
   VertexView.h
 )
 
