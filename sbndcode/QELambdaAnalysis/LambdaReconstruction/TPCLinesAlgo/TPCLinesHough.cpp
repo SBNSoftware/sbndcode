@@ -12,8 +12,7 @@
 
 // Constructor
 TPCLinesHough::TPCLinesHough(HoughAlgorithmPsetType tpcLinesHoughPset):
-    fTPCLinesHoughPset(tpcLinesHoughPset),
-    fDisplay(TPCLinesDisplay(tpcLinesHoughPset.Verbose>0))
+    fTPCLinesHoughPset(tpcLinesHoughPset)
 {}
 
 
@@ -112,7 +111,7 @@ double TPCLinesHough::HoughWeightLinearR2(LineEquation line, std::vector<SHit> h
     return GetLinearR2(HypoYV, DataYV);
 }
 
-HoughLine TPCLinesHough::GetBestHoughLine(std::vector<SHit> hitList, SVertex vertex)//, double thetaRes, double maxRadius, double maxDistance, bool displayDirectionHypo = false) {
+HoughLine TPCLinesHough::GetBestHoughLine(std::vector<SHit> hitList, SVertex vertex)
 {
 
     // hits near the vertex, used to make the Hough line hyposthesis
@@ -168,8 +167,6 @@ HoughLine TPCLinesHough::GetBestHoughLine(std::vector<SHit> hitList, SVertex ver
 
                 bestPivot = pivotHit;
                 bestTheta = theta;
-
-                if(fTPCLinesHoughPset.Verbose>=3) fDisplay.Show(true, "New Hough direction", hitList, hypoLine, hitHoughList);
             }
         }
     }

@@ -7,9 +7,7 @@ if(DEFINED ENV{LARSOFT_VERSION})
         LIBRARY_NAME   sbndcode_TPCLines
         
         SOURCE
-            TPCLinesAlgo.cpp
-            TPCSimpleCalo.cpp       
-            TPCLinesDisplay.cpp            
+            TPCLinesAlgo.cpp             
             TPCLinesHough.cpp            
             TPCLinesTrackFinder.cpp            
             TPCLinesVertexFinder.cpp            
@@ -30,12 +28,8 @@ endif()
 
 
 add_library(tpclines_library
-    TPCSimpleCalo.cpp
-    TPCSimpleCalo.h
     TPCLinesAlgo.cpp
     TPCLinesAlgo.h
-    TPCLinesDisplay.cpp
-    TPCLinesDisplay.h
     TPCLinesHough.cpp
     TPCLinesHough.h
     TPCLinesTrackFinder.cpp

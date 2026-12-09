@@ -21,13 +21,11 @@
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleLines.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesParameters.h"
-#include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDisplay.h"
 
 #else
 #include "TPCSimpleHits.h"
 #include "TPCSimpleLines.h"
 #include "TPCLinesParameters.h"
-#include "TPCLinesDisplay.h"
 #endif
 
 
@@ -50,11 +48,6 @@ class TPCLinesHough {
         double HoughWeightAverageDistance(LineEquation line, std::vector<SHit> hitList);
         double GetLinearR2(std::vector<double> hypoV, std::vector<double> dataV);
         double HoughWeightLinearR2(LineEquation line, std::vector<SHit> hitList);
-
-        // display app directory
-        TPCLinesDisplay fDisplay;
-        std::string fDisplayAppPath;
-
 
     public:
         // constructor
