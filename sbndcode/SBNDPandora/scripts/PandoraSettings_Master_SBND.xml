@@ -40,7 +40,11 @@
       </tool>
     </StitchingTools>
     <CosmicRayTaggingTools>
-      <tool type = "LArCosmicRayTagging"/>
+      <!-- The tagger has its own InTimeMaxX0 (default 1 cm), separate from the LArMaster one below: keep the two equal so that
+           in-time cathode crossers stitched with 1 < |X0| < 2.5 cm are not tagged as out-of-time clear cosmics -->
+      <tool type = "LArCosmicRayTagging">
+        <InTimeMaxX0>2.5</InTimeMaxX0>
+      </tool>
     </CosmicRayTaggingTools>
     <SliceIdTools>
       <tool type = "LArBdtNeutrinoId">
