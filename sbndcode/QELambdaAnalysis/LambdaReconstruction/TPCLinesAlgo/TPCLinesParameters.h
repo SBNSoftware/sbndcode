@@ -24,12 +24,7 @@
 #include "TStyle.h"
 #include "TROOT.h"
 
-#if LAMBDAANA_LARSOFT == 1
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleEvents.h"
-#else
-#include "TPCSimpleEvents.h"
-#endif
-
 
 std::vector<TPad*> buildpadcanvas(int nx, int ny);
 

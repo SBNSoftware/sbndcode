@@ -300,6 +300,7 @@ void ChargeDensity::Reset() {
     fDelta = 0.5;
     fEta = 1.;
     fFitScore = 1.;
+    fIota = 10e3;
     fAlpha = 10e3;
     fOmega = 1.;
     fTau = 0.;

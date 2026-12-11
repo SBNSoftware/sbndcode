@@ -37,13 +37,8 @@
 #include "VertexView.h"
 #include "ChargeDensityPset.h"
 
-#if LAMBDAANA_LARSOFT == 1
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/FRANS/FRANSObj.h"
-#else
-#include "TPCSimpleHits.h"
-#include "FRANSObj.h"
-#endif
 
 #define DefaultMaxZSize 2000
 
