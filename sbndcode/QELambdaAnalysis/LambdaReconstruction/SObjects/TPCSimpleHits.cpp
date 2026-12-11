@@ -10,6 +10,8 @@
 
 #include "TPCSimpleHits.h"
 
+namespace qelambda{
+
 // SPoint class functions
 SPoint::SPoint(int x, int y) 
     : fX((float)x),
@@ -101,4 +103,6 @@ std::ostream& operator<<(std::ostream& out, SHit const& h)
 {
     out << " SHit -- x=" << h.X() << " y=" << h.Y() << std::endl;
     return out;
+}
+
 }

@@ -10,6 +10,8 @@
 
 #define defValue -9999
 
+namespace qelambda{
+
 class FRANSObj {
 
 private:
@@ -75,5 +77,7 @@ public:
 
 
 };
+
+}
 
 #endif

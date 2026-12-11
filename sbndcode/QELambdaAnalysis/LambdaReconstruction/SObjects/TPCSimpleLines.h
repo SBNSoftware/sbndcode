@@ -13,6 +13,8 @@
 #include <cmath>
 #include "TPCSimpleHits.h" 
 
+namespace qelambda{
+
 class LineEquation {
     private:
         float fM;
@@ -53,6 +55,6 @@ class HoughLine {
         float NHits(){return fNHits;}
         LineEquation GetLineEquation(){return fEquation;}
 };
-
+}
 
 #endif // TPC_SIMPLE_LINES_H

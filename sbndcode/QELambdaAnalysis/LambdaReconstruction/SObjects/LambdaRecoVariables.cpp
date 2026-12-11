@@ -10,6 +10,8 @@
 
 #include "LambdaRecoVariables.h"
 
+namespace qelambda{
+
 LambdaRecoVariables::LambdaRecoVariables()
 {}
 
@@ -336,3 +338,4 @@ void LambdaRecoVariables::PrintEventInfo() {
 
 
     }
+}

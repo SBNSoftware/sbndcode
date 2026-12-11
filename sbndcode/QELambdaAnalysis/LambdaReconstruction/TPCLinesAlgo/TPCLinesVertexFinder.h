@@ -26,6 +26,7 @@
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesParameters.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDirectionRecoUtils.h"
 
+namespace qelambda{
 
 class TPCLinesVertexFinder {
     private:
@@ -71,5 +72,7 @@ class TPCLinesVertexFinder {
 
         
 };
+
+}
 
 #endif // TPC_SIMPLE_LINES_H

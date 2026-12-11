@@ -28,7 +28,7 @@ namespace TPCLinesDistanceUtils{
     double GetHitDistance(const T1& hit1, const T2& hit2);
 
     // Hit distance funcitons
-    double GetPointDistance( SPoint p1,  SPoint p2);
+    double GetPointDistance( qelambda::SPoint p1,  qelambda::SPoint p2);
 
     template <typename T1, typename T2>
     int GetHitDistance1D(const T1& hit1, const T2& hit2);
@@ -39,7 +39,7 @@ namespace TPCLinesDistanceUtils{
     template <typename T1, typename T2>
     double GetHitDistanceOverlap(const T1& hit1, const T2& hit2);
 
-    bool HitWidthOverlap(SHit& hit1, SHit& hit2);
+    bool HitWidthOverlap(qelambda::SHit& hit1, qelambda::SHit& hit2);
 }
 
 #endif // TPC_SIMPLE_CLUSTERS_H

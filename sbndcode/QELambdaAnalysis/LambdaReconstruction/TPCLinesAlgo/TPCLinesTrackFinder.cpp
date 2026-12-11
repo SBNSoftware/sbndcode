@@ -10,6 +10,8 @@
 
 #include "TPCLinesTrackFinder.h"
 
+namespace qelambda{
+
 //----------------------------------------------------------------------
 // Constructor
 TPCLinesTrackFinder::TPCLinesTrackFinder(TrackFinderAlgorithmPsetType tpcLinesTrackFinderPset):
@@ -612,4 +614,5 @@ std::vector<SLinearCluster> TPCLinesTrackFinder::ReconstructTracksFromHoughDirec
     
     // return
     return {recoTracks};
+}
 }

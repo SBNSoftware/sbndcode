@@ -31,9 +31,7 @@
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/FRANS/ChargeDensity.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/FRANS/ChargeDensityPset.h"
 
-
-
-
+namespace qelambda{
 
 class TPCLinesAlgo {
     private:
@@ -128,5 +126,7 @@ class TPCLinesAlgo {
 
         
 };
+
+}
 
 #endif // TPC_SIMPLE_LINES_H

@@ -20,7 +20,10 @@
 #include "TString.h"
 
 
+
 // Class to read the TPCAnalyzer TTree
+
+namespace qelambda{
 class LambdaRecoVariables {
 private:
     
@@ -255,7 +258,7 @@ public:
     void PrintEventInfo();
 
 };
-
+}
 
 
 #endif // TPC_LAMBDARECOVARIABLES_H

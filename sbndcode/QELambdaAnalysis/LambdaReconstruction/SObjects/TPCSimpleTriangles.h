@@ -21,6 +21,8 @@
 #include "TPCLinesHitDistanceUtils.h"
 
 
+namespace qelambda{
+
 class STriangle {
     private:
         SPoint fMainVertex;
@@ -153,5 +155,7 @@ class STriangle {
         void GetPrimaryLeptonVertexXYZ(double &x, double &y, double &z);
         
 };
+
+}
 
 #endif // TPC_SIMPLE_HITS_H

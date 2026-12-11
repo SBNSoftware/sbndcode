@@ -10,6 +10,8 @@
 
 #include "TPCSimpleTriangles.h"
 
+namespace qelambda{
+
 double get_momentum(double ke, double m) {
     return ke * std::sqrt(1 + 2. * m / ke);
 }
@@ -545,4 +547,6 @@ void STriangle::GetPrimaryLeptonVertexXYZ(double &x, double &y, double &z){
     }
 
     return;
+}
+
 }

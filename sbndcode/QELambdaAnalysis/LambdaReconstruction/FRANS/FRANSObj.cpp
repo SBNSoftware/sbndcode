@@ -6,7 +6,7 @@
 
 #include "FRANSObj.h"
 
-
+namespace qelambda{
 
 FRANSObj::FRANSObj(int view, double score, double hitDensity, double meanChi2,
                    double delta, double eta, double fitScore,
@@ -64,6 +64,4 @@ void FRANSObj::SetNOriginsM1(int nOriginsM1) { fNOriginsM1 = nOriginsM1; }
 void FRANSObj::SetNOriginsM2(int nOriginsM2) { fNOriginsM2 = nOriginsM2; }
 void FRANSObj::SetNOriginsM3(int nOriginsM3) { fNOriginsM3 = nOriginsM3; }
 
-
-
-
+}

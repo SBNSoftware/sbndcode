@@ -16,7 +16,7 @@
 
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 
-
+namespace qelambda{
 
 class DBSCAN {
 public:
@@ -46,5 +46,6 @@ double DBSCANHitWidthDistance( SHit& p1, SHit& p2);
 double DBSCANHitWidthDistance2( SHit& p1, SHit& p2);
 double DBSCANHitOverlapDistance( SHit& p1, SHit& p2);
 
+}
 
 #endif

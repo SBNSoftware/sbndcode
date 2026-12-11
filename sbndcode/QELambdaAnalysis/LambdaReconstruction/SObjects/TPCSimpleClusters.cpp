@@ -10,6 +10,8 @@
 
 #include "TPCSimpleClusters.h"
 
+namespace qelambda{
+
 SCluster::SCluster(std::vector<SHit> hitList){
 
     fNHits = hitList.size();
@@ -652,3 +654,5 @@ template double SCluster::GetMinDistanceToCluster1D(const SHit& h);
 template double SCluster::GetMinDistanceToCluster1D(const SPoint& h);
 template std::pair<SHit, double>  SCluster::GetClosestHitToPoint(const SHit& h);
 template std::pair<SHit, double>  SCluster::GetClosestHitToPoint(const SPoint& h);
+
+}
