@@ -17,19 +17,9 @@
 #include <numeric>
 
 
-#if LAMBDAANA_LARSOFT == 1
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleLines.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesParameters.h"
-
-#else
-#include "TPCSimpleHits.h"
-#include "TPCSimpleLines.h"
-#include "TPCLinesParameters.h"
-#endif
-
-
-
 
 
 class TPCLinesHough {

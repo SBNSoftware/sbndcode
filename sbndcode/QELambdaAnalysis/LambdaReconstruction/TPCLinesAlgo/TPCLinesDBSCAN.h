@@ -14,11 +14,8 @@
 #include <vector>
 #include <cmath>
 
-#if LAMBDAANA_LARSOFT == 1
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
-#else
-#include "TPCSimpleHits.h"
-#endif
+
 
 
 class DBSCAN {
