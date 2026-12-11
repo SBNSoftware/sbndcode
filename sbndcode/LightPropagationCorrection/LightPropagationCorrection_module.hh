@@ -174,7 +174,6 @@ private:
     std::string fSpacePointLabel;
     std::string fOpHitsModuleLabel;
     std::string fOpFlashNewLabel;
-    std::string fFrameShiftInfoLabel;
     std::string fFlashMatchingTool;
     
     bool fSaveCorrectionTree;
@@ -232,7 +231,6 @@ private:
     size_t fNOpChannels;
     double _fNuScore;
     double _fFMScore;
-    double fFrameApplyAtCaf=0.; // MC: stays 0, no shift applied
     std::vector<double> fNuScore;
     std::vector<double> fFMScore;
     std::vector<double> fOpFlashTimeOld;
