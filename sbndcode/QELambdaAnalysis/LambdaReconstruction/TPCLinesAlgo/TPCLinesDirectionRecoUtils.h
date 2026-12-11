@@ -18,20 +18,10 @@
 #include <map>
 
 
-#if LAMBDAANA_LARSOFT == 1
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleClusters.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleLines.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCLinesDistanceUtils.h"
-#else
-#include "TPCSimpleHits.h"
-#include "TPCSimpleClusters.h"
-#include "TPCSimpleLines.h"
-#include "TPCLinesDistanceUtils.h"
-#endif
-
-
-
 
 
 namespace TPCLinesDirectionUtils{

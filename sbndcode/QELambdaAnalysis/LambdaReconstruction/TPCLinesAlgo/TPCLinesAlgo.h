@@ -15,7 +15,7 @@
 #include <cmath>
 #include <map>
 #include <unordered_set>
-#if LAMBDAANA_LARSOFT == 1
+
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleClusters.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleTriangles.h"
@@ -30,25 +30,6 @@
 
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/FRANS/ChargeDensity.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/FRANS/ChargeDensityPset.h"
-
-#else
-#include "TPCSimpleHits.h"
-#include "TPCSimpleClusters.h"
-#include "TPCSimpleTriangles.h"
-#include "TPCSimpleEvents.h"
-#include "LambdaRecoVariables.h"
-
-#include "TPCLinesParameters.h"
-#include "TPCLinesHough.h"
-#include "TPCLinesTrackFinder.h"
-#include "TPCLinesVertexFinder.h"
-#include "TPCLinesDirectionRecoUtils.h"
-
-#include "ChargeDensity.h"
-#include "ChargeDensityPset.h"
-
-
-#endif
 
 
 

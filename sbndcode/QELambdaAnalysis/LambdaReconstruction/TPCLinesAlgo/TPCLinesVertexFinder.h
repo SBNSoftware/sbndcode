@@ -16,8 +16,6 @@
 #include <cmath>
 #include <map>
 
-
-#if LAMBDAANA_LARSOFT == 1
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleHits.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleClusters.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleLines.h"
@@ -27,19 +25,6 @@
 
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesParameters.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDirectionRecoUtils.h"
-
-#else
-#include "TPCSimpleHits.h"
-#include "TPCSimpleClusters.h"
-#include "TPCSimpleLines.h"
-#include "TPCSimpleTriangles.h"
-#include "TPCLinesDistanceUtils.h"
-#include "TPCSimpleEvents.h"
-
-#include "TPCLinesParameters.h"
-#include "TPCLinesDirectionRecoUtils.h"
-#endif
-
 
 
 class TPCLinesVertexFinder {
