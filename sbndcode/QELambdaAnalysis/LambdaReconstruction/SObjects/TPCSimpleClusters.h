@@ -24,6 +24,7 @@
 #include "TPCLinesPCA.h"
 #include "TPCLinesHitDistanceUtils.h"
 
+namespace qelambda{
 
 class SCluster {
     private:
@@ -175,6 +176,8 @@ class SLinearCluster {
         void FillSlidingWindowLineEquations(size_t N);
         LineEquation GetLineEquationAtX(int x);
 };
+
+}
 
 
 #endif // TPC_SIMPLE_CLUSTERS_H

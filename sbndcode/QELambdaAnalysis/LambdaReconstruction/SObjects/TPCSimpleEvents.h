@@ -22,7 +22,7 @@
 #include "TPCSimpleClusters.h"
 #include "TPCSimpleTriangles.h"
 
-
+namespace qelambda{
 
 class SOrigin {
     private:
@@ -118,5 +118,6 @@ class SEvent {
 
         void GetUnassociatedHits(STriangle triangle, int &nFreeHits, int &fNUnassociatedHits);                            
 };
+}
 
 #endif // TPC_SIMPLE_HITS_H

@@ -12,10 +12,10 @@
 
 namespace TPCLinesDistanceUtils{
 
-    double GetClusterMinDistance(SCluster cluster1, SCluster cluster2) {
+    double GetClusterMinDistance(qelambda::SCluster cluster1, qelambda::SCluster cluster2) {
         double minDistance = 1e4;
-        for (SHit& hit1 : cluster1.GetHits()) {
-            for (SHit& hit2 : cluster2.GetHits()) {
+        for (qelambda::SHit& hit1 : cluster1.GetHits()) {
+            for (qelambda::SHit& hit2 : cluster2.GetHits()) {
                 double distance = std::sqrt(std::pow(hit1.X() - hit2.X(), 2) + std::pow(hit1.Y() - hit2.Y(), 2));
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -25,10 +25,10 @@ namespace TPCLinesDistanceUtils{
         return minDistance;
     }
 
-    double GetClusterMinDistanceX(SCluster cluster1, SCluster cluster2) {
+    double GetClusterMinDistanceX(qelambda::SCluster cluster1, qelambda::SCluster cluster2) {
         int minDistance = 1e4;
-        for (SHit& hit1 : cluster1.GetHits()) {
-            for (SHit& hit2 : cluster2.GetHits()) {
+        for (qelambda::SHit& hit1 : cluster1.GetHits()) {
+            for (qelambda::SHit& hit2 : cluster2.GetHits()) {
                 double distance = std::abs(hit1.X() - hit2.X());
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -38,10 +38,10 @@ namespace TPCLinesDistanceUtils{
         return minDistance;
     }
 
-    double GetClusterConnectedness(SCluster cluster1, SCluster cluster2) {
+    double GetClusterConnectedness(qelambda::SCluster cluster1, qelambda::SCluster cluster2) {
         double minDistance = 1e4;
-        for (SHit& hit1 : cluster1.GetHits()) {
-            for (SHit& hit2 : cluster2.GetHits()) {
+        for (qelambda::SHit& hit1 : cluster1.GetHits()) {
+            for (qelambda::SHit& hit2 : cluster2.GetHits()) {
                 double distance = GetHitDistanceW(hit1, hit2);
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -51,10 +51,10 @@ namespace TPCLinesDistanceUtils{
         return minDistance;
     }
 
-    double GetClusterConnectednessOverlap(SCluster cluster1, SCluster cluster2) {
+    double GetClusterConnectednessOverlap(qelambda::SCluster cluster1, qelambda::SCluster cluster2) {
         double minDistance = 1e4;
-        for (SHit& hit1 : cluster1.GetHits()) {
-            for (SHit& hit2 : cluster2.GetHits()) {
+        for (qelambda::SHit& hit1 : cluster1.GetHits()) {
+            for (qelambda::SHit& hit2 : cluster2.GetHits()) {
                 double distance = GetHitDistanceOverlap(hit1, hit2);
                 if (distance < minDistance) {
                     minDistance = distance;
@@ -66,7 +66,7 @@ namespace TPCLinesDistanceUtils{
     
 
 
-    double GetpClusterDistanceW(SHit p1, SHit p2) {
+    double GetpClusterDistanceW(qelambda::SHit p1, qelambda::SHit p2) {
         double dX = std::pow(p1.X() - p2.X(), 2);
     
         double d0 = std::sqrt( dX + std::pow(p1.Y() - p2.Y(), 2));
@@ -83,7 +83,7 @@ namespace TPCLinesDistanceUtils{
     }
 
 
-    double GetpClusterDistanceOverlap(SHit p1, SHit p2) {
+    double GetpClusterDistanceOverlap(qelambda::SHit p1, qelambda::SHit p2) {
         double y_range1_min = p1.Y() - p1.Width();
         double y_range1_max = p1.Y() + p1.Width();
         double y_range2_min = p2.Y() - p2.Width();

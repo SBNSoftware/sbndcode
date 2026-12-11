@@ -10,6 +10,8 @@
 
 #include "TPCLinesVertexFinder.h"
 
+namespace qelambda{
+
 // ------- constructor
 TPCLinesVertexFinder::TPCLinesVertexFinder(VertexFinderAlgorithmPsetType tpcLinesVertexFinderPset):
     fTPCLinesVertexFinderPset(tpcLinesVertexFinderPset)
@@ -1184,71 +1186,4 @@ std::vector<SOrigin> TPCLinesVertexFinder::GetAngleVertices(std::vector<SLinearC
 
 }
 
-
-
-
-
-
-
-
-
-
-
-// CHECK 4: Check how many hits of triangle tracks are contained in the main direction hypothesis
-    /*bool passAngleTracksNotInMain = true;
-    int nhits_track1_inMainDir = GetHitsContainedInLineEquation(MainDirection.GetTrackEquation(), track1.GetHits());
-    int nhits_track2_inMainDir = GetHitsContainedInLineEquation(MainDirection.GetTrackEquation(), track2.GetHits());
-    passAngleTracksNotInMain = (1.0 * nhits_track1_inMainDir / track1.NHits() < fTPCLinesVertexFinderPset.MaxTrackFractionInMain &&
-                                1.0 * nhits_track2_inMainDir / track2.NHits() < fTPCLinesVertexFinderPset.MaxTrackFractionInMain);
-
-    if (fTPCLinesVertexFinderPset.Verbose >= 1) {
-        std::cout << " - - - Check 4: Hits contained in the main direction - - - \n";
-        std::cout << "NHits of track " << track1.GetId() << " in main direction: " << nhits_track1_inMainDir << std::endl;
-        std::cout << "NHits of track " << track2.GetId() << " in main direction: " << nhits_track2_inMainDir << std::endl;
-        std::cout << "Pass AngleTracksNotInMain: " << passAngleTracksNotInMain << std::endl;
-        std::cout << "  ** Pass: " << passAngleTracksNotInMain << std::endl;
-    }*/
-
-
-    // CHECK 5: Check that the triangle tracks' start/end are not next to the main track edge hits
-    /*bool passTriangleEdgesNotInMain = true;
-    double distanceBMainStart = TPCLinesDistanceUtils::GetHitDistance(Triangle.GetVertexB(), MainDirection.GetStartPoint());
-    double distanceBMainEnd = TPCLinesDistanceUtils::GetHitDistance(Triangle.GetVertexB(), MainDirection.GetEndPoint());
-    double distanceCMainStart = TPCLinesDistanceUtils::GetHitDistance(Triangle.GetVertexC(), MainDirection.GetStartPoint());
-    double distanceCMainEnd = TPCLinesDistanceUtils::GetHitDistance(Triangle.GetVertexC(), MainDirection.GetEndPoint());
-    double meanComp = MainDirection.GetCompactness();
-    double _tol = 1.0;
-
-    passTriangleEdgesNotInMain = distanceBMainStart > _tol * meanComp &&
-                                distanceBMainEnd > _tol * meanComp &&
-                                distanceCMainStart > _tol * meanComp &&
-                                distanceCMainEnd > _tol * meanComp;
-
-    if (fTPCLinesVertexFinderPset.Verbose >= 1) {
-        std::cout << " - - - Check 5: Triangle tracks are not the main track edge hits - - - \n";
-        std::cout << "Triangle vertex BC: " << Triangle.GetVertexB().X() << " " << Triangle.GetVertexB().Y() << " " << Triangle.GetVertexC().X() << " " << Triangle.GetVertexC().Y()
-        std::cout << "MainDirectionEdgeHits: " << MainDirection.GetStartPoint().X() << " " << MainDirection.GetStartPoint().Y() << " " << MainDirection.GetEndPoint().X() << " " << MainDirection.GetEndPoint().Y() << std::endl;
-        std::cout << "MainDir compactness: " << meanComp << std::endl;
-        std::cout << "Distances B: " << distanceBMainStart << " " << distanceBMainEnd << std::endl;
-        std::cout << "Distances C: " << distanceCMainStart << " " << distanceCMainEnd << std::endl;
-        std::cout << "  ** Pass: " << passTriangleEdgesNotInMain << std::endl;
-    } */
-
-    /* // ------ CHECK 6: Check that the opening angle is not 0
-    if (fTPCLinesVertexFinderPset.Verbose >= 1) {
-        std::cout << " - - - Check 6: Opening angle - - - \n";
-        std::cout << " Opening Angle " << Triangle.GetOpeningAngle() << "\n";
-    }
-    bool passOpeningAngle = Triangle.GetOpeningAngle() > 2 && Triangle.GetOpeningAngle() < 178;
-    if (fTPCLinesVertexFinderPset.Verbose >= 1) {
-        std::cout << "Pass? " << passOpeningAngle << std::endl;
-    }*/
-
-
-    /* //------- CHECK 7: Triangle goodness
-    double triangleMAE = Triangle.GetTriangleMAE();
-    std::cout<<"  TRIANGLE MAE "<<triangleMAE<<std::endl;
-    bool passTriangleGoodness = triangleMAE<fTPCLinesVertexFinderPset.MinTrackGoodness;
-    if(fTPCLinesVertexFinderPset.Verbose>=1){
-        std::cout<<" Pass triangle MAE? "<<passTriangleGoodness<<std::endl;
-    }*/
+}

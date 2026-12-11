@@ -42,6 +42,8 @@
 
 #define DefaultMaxZSize 2000
 
+namespace qelambda{
+
 class ChargeDensity{
 
   public:
@@ -126,6 +128,8 @@ class ChargeDensity{
     void Rescale(std::vector<double>& wf, double kappa);
 
 };
+
+}
 
 
 #endif

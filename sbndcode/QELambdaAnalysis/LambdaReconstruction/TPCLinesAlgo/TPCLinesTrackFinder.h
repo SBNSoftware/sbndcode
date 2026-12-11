@@ -35,7 +35,7 @@
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDBSCAN.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesDirectionRecoUtils.h"
 
-
+namespace qelambda{
 
 class TPCLinesTrackFinder {
     private:
@@ -68,5 +68,7 @@ class TPCLinesTrackFinder {
         std::vector<SLinearCluster> ReconstructTracksFromHoughDirection(std::vector<SHit> &hitList, LineEquation houghLine, int trkIter);
         
 };
+
+}
 
 #endif // TPC_SIMPLE_LINES_H

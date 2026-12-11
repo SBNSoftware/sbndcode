@@ -42,7 +42,7 @@ namespace TPCLinesDistanceUtils{
 
 
     // Hit distance funcitons
-    double GetPointDistance( SPoint p1,  SPoint p2) {
+    double GetPointDistance( qelambda::SPoint p1,  qelambda::SPoint p2) {
 
         double xdif = p1.X() - p2.X();
         double ydif = p1.Y() - p2.Y();
@@ -100,7 +100,7 @@ namespace TPCLinesDistanceUtils{
     
 
 
-    bool HitWidthOverlap(SHit& hit1, SHit& hit2) {
+    bool HitWidthOverlap(qelambda::SHit& hit1, qelambda::SHit& hit2) {
         std::pair<double, double> y_range1 = std::make_pair( hit1.Y() - hit1.Width(), hit1.Y() + hit1.Width() );
         std::pair<double, double> y_range2 = std::make_pair( hit2.Y() - hit2.Width(), hit2.Y() + hit2.Width() );
         
@@ -109,15 +109,15 @@ namespace TPCLinesDistanceUtils{
 
 
     // instances
-    template double GetHitDistance(const SHit& hit1, const SHit& hit2);
-    template double GetHitDistance(const SPoint& hit1, const SPoint& hit2);
-    template double GetHitDistance(const SHit& hit1, const SPoint& hit2);
+    template double GetHitDistance(const qelambda::SHit& hit1, const qelambda::SHit& hit2);
+    template double GetHitDistance(const qelambda::SPoint& hit1, const qelambda::SPoint& hit2);
+    template double GetHitDistance(const qelambda::SHit& hit1, const qelambda::SPoint& hit2);
 
-    template int GetHitDistance1D(const SHit& hit1, const SHit& hit2);
-    template int GetHitDistance1D(const SPoint& hit1, const SPoint& hit2);
-    template int GetHitDistance1D(const SHit& hit1, const SPoint& hit2);
+    template int GetHitDistance1D(const qelambda::SHit& hit1, const qelambda::SHit& hit2);
+    template int GetHitDistance1D(const qelambda::SPoint& hit1, const qelambda::SPoint& hit2);
+    template int GetHitDistance1D(const qelambda::SHit& hit1, const qelambda::SPoint& hit2);
     
-    template double GetHitDistanceW(const SHit& hit1, const SHit& hit2);
-    template double GetHitDistanceOverlap(const SHit& hit1, const SHit& hit2);
+    template double GetHitDistanceW(const qelambda::SHit& hit1, const qelambda::SHit& hit2);
+    template double GetHitDistanceOverlap(const qelambda::SHit& hit1, const qelambda::SHit& hit2);
 
 }

@@ -1,5 +1,6 @@
 #include "ChargeDensity.h"
 
+namespace qelambda{
 
 ChargeDensity::ChargeDensity(FRANSPsetType const& config, int view)
   : fFRANSPset(config),
@@ -31,9 +32,9 @@ ChargeDensity::ChargeDensity(FRANSPsetType const& config, int view)
     fTMVAReader.AddVariable( "FRANSObj"+std::to_string(view)+".fDelta", &fDelta);
     fTMVAReader.AddVariable( "FRANSObj"+std::to_string(view)+".fFitScore", &fFitScore );
 
-    fTMVAReader.AddSpectator( "Gap", &fGap );
-    fTMVAReader.AddSpectator( "ProtonKE", &fProtonKE );
-    fTMVAReader.AddSpectator( "PionKE", &fPionKE );
+    // fTMVAReader.AddSpectator( "Gap", &fGap );
+    // fTMVAReader.AddSpectator( "ProtonKE", &fProtonKE );
+    // fTMVAReader.AddSpectator( "PionKE", &fPionKE );
 
     fTMVAReader.BookMVA( "FRANS BDT",  fFRANSPset.TMVAFilename.c_str()  );
 
@@ -302,7 +303,7 @@ void ChargeDensity::Reset() {
     fFitScore = 1.;
     fIota = 10e3;
     fAlpha = 10e3;
-    fOmega = 1.;
+    fOmega = -1e4;
     fTau = 0.;
     fScore = -1e4;
 }
@@ -564,4 +565,5 @@ FRANSObj ChargeDensity::GetFRANSResult(){
                         fAlpha, fOmega, fTau, fIota, 
                         0, 0, 0, 0);
   return FRANSResult;                       
+}
 }

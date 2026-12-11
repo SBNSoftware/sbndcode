@@ -10,6 +10,8 @@
 
 #include "TPCSimpleEvents.h"
 
+namespace qelambda{
+
 SOrigin::SOrigin(SPoint p, std::vector<SLinearCluster> tracks, bool isEdge, double yError, int kinkParentId) :
     fVertex(p),
     fYError(yError),
@@ -371,4 +373,6 @@ void SEvent::GetUnassociatedHits(STriangle triangle, int &nFreeHits, int &nUnass
     nUnassociatedHits+=nFreeHits;
 
     return;
+}
+
 }

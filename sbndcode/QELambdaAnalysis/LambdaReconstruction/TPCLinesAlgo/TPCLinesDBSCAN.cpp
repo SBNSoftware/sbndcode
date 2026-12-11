@@ -10,6 +10,8 @@
 
 #include "TPCLinesDBSCAN.h"
 
+namespace qelambda{
+
 DBSCAN::DBSCAN(double epsilon, int minPts) 
     :epsilon(epsilon),
     minPts(minPts)
@@ -132,4 +134,5 @@ double DBSCANHitOverlapDistance( SHit& p1, SHit& p2) {
     }
     
     return std::sqrt(std::pow(dX, 2) + std::pow(dY, 2));
+}
 }

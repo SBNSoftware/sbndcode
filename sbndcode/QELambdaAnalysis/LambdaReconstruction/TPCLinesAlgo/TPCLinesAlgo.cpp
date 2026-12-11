@@ -10,6 +10,8 @@
 
 #include "TPCLinesAlgo.h"
 
+namespace qelambda{
+
 //----------------------------------------------------------------------
 // Constructor
 TPCLinesAlgo::TPCLinesAlgo(TPCLinesAlgoPsetType tpcLinesAlgoPset, FRANSPsetType fransPset):
@@ -453,6 +455,14 @@ bool TPCLinesAlgo::SetHitList(int view,
     fHitListOutROI.clear();
     fNTotalHits=0;
     fClusterIdCounter.clear();
+
+    fFinalTrackList.clear();
+    fMainDirection = SLinearCluster();
+    fAngleList.clear();
+    fOrigins.clear();
+    fRecoEvent = SEvent();
+    fMainVertex = SPoint();
+    fUnmatchedHits.clear();
 
     // Define the reco vertex
     double vertexX = vertex[2];
@@ -972,4 +982,5 @@ STriangle TPCLinesAlgo::FillLambdaRecoVariables(LambdaRecoVariables &lambdaRecoV
     }
 
     return STriangle();
+}
 }

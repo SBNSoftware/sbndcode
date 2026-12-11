@@ -18,6 +18,8 @@
 #include "TPCSimpleHits.h"
 #include "TPCSimpleLines.h"
 
+namespace qelambda{
+
 class TPCLinesPCA {
     public:
         TPCLinesPCA() {}
@@ -26,5 +28,6 @@ class TPCLinesPCA {
 
         LineEquation PerformPCA2DThreshold(std::vector<SHit> &hitList, float th, bool reverse = false);
 };
+}
 
 #endif // TPCLINES_PCA_H

@@ -12,20 +12,20 @@
 
 namespace TPCLinesDirectionUtils{
 
-    std::vector<SLinearCluster> SlopeTrackMerger(std::vector<SLinearCluster> trackList, double distTh, double slopeTh, int verbose){
+    std::vector<qelambda::SLinearCluster> SlopeTrackMerger(std::vector<qelambda::SLinearCluster> trackList, double distTh, double slopeTh, int verbose){
         if(verbose>=1) std::cout << "\n\n+-+-+-+-+-+-+- Slope track merger +-+-+-+-+-+-+-\n";
         if(verbose>=1) std::cout << "NTracks: " << trackList.size() << '\n';
 
-        std::vector<SLinearCluster> mergedTracks;
+        std::vector<qelambda::SLinearCluster> mergedTracks;
         bool foundNewMerge = false;
 
         for (size_t trkix = 0; trkix < trackList.size(); ++trkix) {
             bool merge_flag = false;
-            SLinearCluster trk = trackList[trkix];
+            qelambda::SLinearCluster trk = trackList[trkix];
             if(verbose>=1) std::cout << trkix << " " << trk.GetMinX() << " " << trk.GetMaxX() << '\n';
 
             for (size_t mix = 0; mix < mergedTracks.size(); ++mix) {
-                SLinearCluster mergedTrk = mergedTracks[mix];
+                qelambda::SLinearCluster mergedTrk = mergedTracks[mix];
                 double minXDist = std::min(std::abs(mergedTrk.GetMinX() - trk.GetMaxX()), std::abs(mergedTrk.GetMaxX() - trk.GetMinX()));
                 if(verbose>=1) std::cout << "  " << mergedTrk.GetMinX() << " " << mergedTrk.GetMaxX() << '\n';
 
@@ -53,11 +53,11 @@ namespace TPCLinesDirectionUtils{
                         if (angle_between < slopeTh) {
                             if(verbose>=1) std::cout << "                  Merged!\n";
 
-                            std::vector<SHit> newTrackHits = trk.GetHits();
-                            std::vector<SHit> hitsToMerge = mergedTrk.GetHits();
+                            std::vector<qelambda::SHit> newTrackHits = trk.GetHits();
+                            std::vector<qelambda::SHit> hitsToMerge = mergedTrk.GetHits();
                             newTrackHits.insert(newTrackHits.end(), hitsToMerge.begin(), hitsToMerge.end());
 
-                            SLinearCluster newTrack(newTrackHits);
+                            qelambda::SLinearCluster newTrack(newTrackHits);
                             mergedTracks[mix] = newTrack;
 
                             merge_flag = true;
@@ -83,12 +83,12 @@ namespace TPCLinesDirectionUtils{
     }
 
 
-    bool GetLineHypoDistance(SLinearCluster mergeTrack, SLinearCluster track, int tol, int verbose) {
+    bool GetLineHypoDistance(qelambda::SLinearCluster mergeTrack, qelambda::SLinearCluster track, int tol, int verbose) {
         
-        LineEquation trackEq;
-        SHit trackEdgeHit;
-        LineEquation mergeTrackEq;
-        SHit mergeTrackEdgeHit;
+        qelambda::LineEquation trackEq;
+        qelambda::SHit trackEdgeHit;
+        qelambda::LineEquation mergeTrackEq;
+        qelambda::SHit mergeTrackEdgeHit;
 
         if (mergeTrack.GetMeanX() > track.GetMeanX()) {
             trackEq = track.GetTrackEquationEnd();
@@ -117,14 +117,14 @@ namespace TPCLinesDirectionUtils{
     }
 
 
-    bool FullTrackContained(SLinearCluster mergeTrack, SLinearCluster track, double tol) {
+    bool FullTrackContained(qelambda::SLinearCluster mergeTrack, qelambda::SLinearCluster track, double tol) {
 
-        LineEquation mergeTrackEq = (mergeTrack.GetMeanX() > track.GetMeanX()) ?
+        qelambda::LineEquation mergeTrackEq = (mergeTrack.GetMeanX() > track.GetMeanX()) ?
                                             mergeTrack.GetTrackEquationStart() :
                                             mergeTrack.GetTrackEquationEnd();
 
         int nhits = 0;
-        for (SHit hit : track.GetHits()) {
+        for (qelambda::SHit hit : track.GetHits()) {
             double yHypo = mergeTrackEq.Slope() * hit.X() + mergeTrackEq.Intercept();
             if (std::abs(hit.Y() - yHypo) < tol * hit.Width()) {
                 nhits++;
@@ -135,21 +135,21 @@ namespace TPCLinesDirectionUtils{
     }
 
 
-    std::pair<bool, int> GetNHitsInHypo(SLinearCluster track1, SLinearCluster track2, int fNHits, double fWidthTol) {
+    std::pair<bool, int> GetNHitsInHypo(qelambda::SLinearCluster track1, qelambda::SLinearCluster track2, int fNHits, double fWidthTol) {
         int nhits1 = std::min(fNHits, track1.NHits());
-        std::vector<SHit> trk1Hits = std::vector<SHit>(track1.GetHits().end() - nhits1, track1.GetHits().end());
-        SLinearCluster trk1(trk1Hits);
+        std::vector<qelambda::SHit> trk1Hits = std::vector<qelambda::SHit>(track1.GetHits().end() - nhits1, track1.GetHits().end());
+        qelambda::SLinearCluster trk1(trk1Hits);
         //trk1.FitTrack();
         
         int nhits2 = std::min(fNHits, track2.NHits());
-        std::vector<SHit> trk2Hits = std::vector<SHit>(track2.GetHits().begin(), track2.GetHits().begin() + nhits2);
-        SLinearCluster trk2(trk2Hits);
+        std::vector<qelambda::SHit> trk2Hits = std::vector<qelambda::SHit>(track2.GetHits().begin(), track2.GetHits().begin() + nhits2);
+        qelambda::SLinearCluster trk2(trk2Hits);
         //trk2.FitTrack();
         
         std::cout << "Edge tracks " << trk1.GetYatMinX() << " " << trk1.GetMaxX() << " " << trk2.GetMinX() << " " << trk2.GetMaxX() << std::endl;
         
         int nhits1In = 0;
-        for (SHit &hit : track1.GetHits()) {
+        for (qelambda::SHit &hit : track1.GetHits()) {
             double yHypo = trk2.GetTrackEquation().Slope() * hit.X() + trk2.GetTrackEquation().Intercept();
             if (std::abs(yHypo - hit.Y()) < fWidthTol * hit.Width()) {
                 nhits1In += 1;
@@ -157,7 +157,7 @@ namespace TPCLinesDirectionUtils{
         }
         
         int nhits2In = 0;
-        for (SHit &hit : track2.GetHits()) {
+        for (qelambda::SHit &hit : track2.GetHits()) {
             double yHypo = trk1.GetTrackEquation().Slope() * hit.X() + trk1.GetTrackEquation( ).Intercept();
             if (std::abs(yHypo - hit.Y()) < fWidthTol * hit.Width()) {
                 nhits2In += 1;
@@ -188,14 +188,14 @@ namespace TPCLinesDirectionUtils{
 
 
     struct CompareSLinearClustersByMinX {
-        bool operator()(SLinearCluster trk1, SLinearCluster trk2) const {
+        bool operator()(qelambda::SLinearCluster trk1, qelambda::SLinearCluster trk2) const {
             return trk1.GetMinX() < trk2.GetMinX();
         }
     };
 
 
-    std::vector<SLinearCluster> GetVertexTracks(
-        std::vector<SLinearCluster> trackList,
+    std::vector<qelambda::SLinearCluster> GetVertexTracks(
+        std::vector<qelambda::SLinearCluster> trackList,
         std::map<int, std::vector<int>>& shortToLongMap,
         std::map<int, int> & connectionsMap,
         int maxHitsShortTrack,
@@ -206,24 +206,24 @@ namespace TPCLinesDirectionUtils{
         if(verbose>=1) std::cout << "\n+-+-+-+-+-+-+- Analyzing short tracks +-+-+-+-+-+-+-" << std::endl;
         
         // Get short tracks
-        std::vector<SLinearCluster> shortTracks;
-        for (SLinearCluster& track : trackList) {
+        std::vector<qelambda::SLinearCluster> shortTracks;
+        for (qelambda::SLinearCluster& track : trackList) {
             if (track.NHits() <= maxHitsShortTrack) {
                 shortTracks.push_back(track);
             }
         }
 
-        std::vector<SLinearCluster> shortTracks2;
+        std::vector<qelambda::SLinearCluster> shortTracks2;
         std::map<int, std::vector<int>> shortToLongDict;
 
         // Get short tracks with posterior long tracks
-        for (SLinearCluster & sTrack : shortTracks) {
-            std::vector<SLinearCluster> posteriorTracks;
+        for (qelambda::SLinearCluster & sTrack : shortTracks) {
+            std::vector<qelambda::SLinearCluster> posteriorTracks;
             float sTrackMaxX = sTrack.GetMaxX();
             
             if(verbose>=1) std::cout << " Short Track Candidate ID: "<<sTrack.GetId() << std::endl;
 
-            for (SLinearCluster lTrack : trackList) {
+            for (qelambda::SLinearCluster lTrack : trackList) {
                 if (lTrack.GetId() == sTrack.GetId()) {
                     continue;
                 }
@@ -247,15 +247,15 @@ namespace TPCLinesDirectionUtils{
         }
 
         
-        std::vector<SLinearCluster> finalShortTracks;
+        std::vector<qelambda::SLinearCluster> finalShortTracks;
         shortToLongMap.clear();
         connectionsMap.clear();
 
         // Check slope and y position
-        for (SLinearCluster& sTrack : shortTracks2) {
+        for (qelambda::SLinearCluster& sTrack : shortTracks2) {
 
-            SLinearCluster lTrack1 = trackList[shortToLongDict[sTrack.GetId()][0]];
-            SLinearCluster lTrack2 = trackList[shortToLongDict[sTrack.GetId()][1]];
+            qelambda::SLinearCluster lTrack1 = trackList[shortToLongDict[sTrack.GetId()][0]];
+            qelambda::SLinearCluster lTrack2 = trackList[shortToLongDict[sTrack.GetId()][1]];
             
             float minSlope = std::min(lTrack1.GetTrackEquation().Slope(), lTrack2.GetTrackEquation().Slope());
             float maxSlope = std::max(lTrack1.GetTrackEquation().Slope(), lTrack2.GetTrackEquation().Slope());
@@ -281,8 +281,8 @@ namespace TPCLinesDirectionUtils{
 
 
 
-    std::vector<std::vector<SLinearCluster>> GetParallelTracks(
-        std::vector<SLinearCluster>& trackList, double fDist1DTh, double fAngleTh, double fMaxDWires, int verbose) {
+    std::vector<std::vector<qelambda::SLinearCluster>> GetParallelTracks(
+        std::vector<qelambda::SLinearCluster>& trackList, double fDist1DTh, double fAngleTh, double fMaxDWires, int verbose) {
         
         if(verbose>=1) std::cout << "\n+-+-+-+-+-+-+- Parallel track finder +-+-+-+-+-+-+-\n";
 
@@ -290,7 +290,7 @@ namespace TPCLinesDirectionUtils{
             return {trackList};
         }
         // Step 1: sort tracks by start point
-        std::vector<SLinearCluster> sortedTracks = trackList;
+        std::vector<qelambda::SLinearCluster> sortedTracks = trackList;
         std::sort(sortedTracks.begin(), sortedTracks.end(), CompareSLinearClustersByMinX());
 
         // first give a socre for each pair of tracks
@@ -309,12 +309,12 @@ namespace TPCLinesDirectionUtils{
         // loop
         for (size_t trkix = 0; trkix < sortedTracks.size(); ++trkix) {
             
-            SLinearCluster trk = sortedTracks[trkix];
+            qelambda::SLinearCluster trk = sortedTracks[trkix];
             if(verbose>=1) std::cout << "\n *** Parallel tracks function... Track: " << trk.GetId()
                     << " min/max X = " << trk.GetMinX() << "/" << trk.GetMaxX() << "\n";
                     
             for (size_t trkjx = trkix + 1; trkjx < sortedTracks.size(); ++trkjx) {
-                SLinearCluster trk2 = sortedTracks[trkjx];
+                qelambda::SLinearCluster trk2 = sortedTracks[trkjx];
                 if(verbose>=1) std::cout << "    -- candidate track:" << trk2.GetId() 
                         << " min/max X:" << trk2.GetMinX() << " " << trk2.GetMaxX() 
                         << " Xdiff:" << trk2.GetMinX() - trk.GetMaxX() << "\n";
@@ -343,7 +343,7 @@ namespace TPCLinesDirectionUtils{
                     }
 
                     // Check the angle compatibility
-                    LineEquation trackEq1, trackEq2;
+                    qelambda::LineEquation trackEq1, trackEq2;
                     
                     // Get closest edges
                     if (trk2.GetMeanX() > trk.GetMeanX()) {
@@ -446,7 +446,7 @@ namespace TPCLinesDirectionUtils{
             // If merging cluster found, check if the tracks overlap with the tracks in the cluster
             else {
                 if(verbose>=1) std::cout << "  Previous cluster found, checking overlap region\n";
-                std::vector<SLinearCluster> mergingTracks;
+                std::vector<qelambda::SLinearCluster> mergingTracks;
                 for (int trkIx : mergingTracksIx) {
                     mergingTracks.push_back(sortedTracks[trackIdToIndexDict[trkIx]]);
                 }
@@ -454,8 +454,8 @@ namespace TPCLinesDirectionUtils{
                 bool overlaps = false;
                 const std::vector<int>& cluster = finalTrackCluster[mergingClusterIx];
                 for (int trackId : cluster) {
-                    SLinearCluster trackInCluster = sortedTracks[trackIdToIndexDict[trackId]];
-                    for (SLinearCluster mTrack : mergingTracks) {
+                    qelambda::SLinearCluster trackInCluster = sortedTracks[trackIdToIndexDict[trackId]];
+                    for (qelambda::SLinearCluster mTrack : mergingTracks) {
                         int overlap_start, overlap_end;
                         bool overlap_exists = check_overlap_and_find_region(trackInCluster.GetMinX(), trackInCluster.GetMaxX(), mTrack.GetMinX(), mTrack.GetMaxX(), overlap_start, overlap_end);
 
@@ -477,23 +477,23 @@ namespace TPCLinesDirectionUtils{
                     bool hasToMerge = score > 0;
                     if(score<0){
                         // cluster hits
-                        std::vector<SHit> hitsInCluster;
+                        std::vector<qelambda::SHit> hitsInCluster;
                         for (int trackId : cluster) {
-                            SLinearCluster trackInCluster = sortedTracks[trackIdToIndexDict[trackId]];
-                            std::vector<SHit> auxHits = trackInCluster.GetHits();
+                            qelambda::SLinearCluster trackInCluster = sortedTracks[trackIdToIndexDict[trackId]];
+                            std::vector<qelambda::SHit> auxHits = trackInCluster.GetHits();
                             hitsInCluster.insert(hitsInCluster.end(), auxHits.begin(), auxHits.end());
                         }
                         //potential merging hits
-                        std::vector<SHit> mergingHits;
-                        for (SLinearCluster mTrack : mergingTracks) {
-                            std::vector<SHit> auxHits = mTrack.GetHits();
+                        std::vector<qelambda::SHit> mergingHits;
+                        for (qelambda::SLinearCluster mTrack : mergingTracks) {
+                            std::vector<qelambda::SHit> auxHits = mTrack.GetHits();
                             mergingHits.insert(mergingHits.end(), auxHits.begin(), auxHits.end());
                         }
 
-                        SLinearCluster mergingTrack(mergingHits);
-                        SLinearCluster mergingCluster(hitsInCluster);       
+                        qelambda::SLinearCluster mergingTrack(mergingHits);
+                        qelambda::SLinearCluster mergingCluster(hitsInCluster);       
                         // Check the angle compatibility
-                        LineEquation mergingTrackEq, clusterTrackEq;
+                        qelambda::LineEquation mergingTrackEq, clusterTrackEq;
                         
                         // Get closest edges
                         if (mergingTrack.GetMeanX() > mergingCluster.GetMeanX()) {
@@ -534,10 +534,10 @@ namespace TPCLinesDirectionUtils{
 
         // Fill the vectors to return
         // matched parallel tracks
-        std::vector<std::vector<SLinearCluster>> finalTrackClusterList;
+        std::vector<std::vector<qelambda::SLinearCluster>> finalTrackClusterList;
         std::vector<std::vector<int>> finalTrackClusterIndexes = finalTrackCluster;
         for (const std::vector<int>& cluster : finalTrackCluster) {
-            std::vector<SLinearCluster> trackList;
+            std::vector<qelambda::SLinearCluster> trackList;
             for (int trkIx : cluster) {
                 trackList.push_back(sortedTracks[trackIdToIndexDict[trkIx]]);
             }
@@ -548,7 +548,7 @@ namespace TPCLinesDirectionUtils{
         for (const std::vector<int>& sublist : finalTrackCluster) {
             allParallelTracks.insert(allParallelTracks.end(), sublist.begin(), sublist.end());
         }
-        for (SLinearCluster track : sortedTracks) {
+        for (qelambda::SLinearCluster track : sortedTracks) {
             if (std::find(allParallelTracks.begin(), allParallelTracks.end(), track.GetId()) == allParallelTracks.end()) {
                 finalTrackClusterList.push_back({sortedTracks[trackIdToIndexDict[track.GetId()]]});
             }
@@ -560,12 +560,12 @@ namespace TPCLinesDirectionUtils{
 
 
 
-    SLinearCluster GetMainDirectionMaxHits(std::vector<std::vector<SLinearCluster>> trackClusterList, std::vector<SLinearCluster> & selectedTracksList, std::vector<SLinearCluster> & freeTracksList ) {
+    qelambda::SLinearCluster GetMainDirectionMaxHits(std::vector<std::vector<qelambda::SLinearCluster>> trackClusterList, std::vector<qelambda::SLinearCluster> & selectedTracksList, std::vector<qelambda::SLinearCluster> & freeTracksList ) {
         size_t maxIndex = 0;
         int maxNHits = 0;
         for (size_t k = 0; k < trackClusterList.size(); ++k) {
             int nhits = 0;
-            for (SLinearCluster track : trackClusterList[k]) {
+            for (qelambda::SLinearCluster track : trackClusterList[k]) {
                 nhits += track.NHits();
             }
             if (nhits > maxNHits) {
@@ -577,39 +577,39 @@ namespace TPCLinesDirectionUtils{
         selectedTracksList.clear();
         freeTracksList.clear();
 
-        std::vector<SHit> mainDirectionHits;
-        for (SLinearCluster & track : trackClusterList[maxIndex]) {
-            std::vector<SHit> hitsToAdd = track.GetHits();
+        std::vector<qelambda::SHit> mainDirectionHits;
+        for (qelambda::SLinearCluster & track : trackClusterList[maxIndex]) {
+            std::vector<qelambda::SHit> hitsToAdd = track.GetHits();
             if(!mainDirectionHits.empty())
                 mainDirectionHits.insert(mainDirectionHits.end(), hitsToAdd.begin(), hitsToAdd.end());
             else
-                mainDirectionHits = std::vector<SHit>(hitsToAdd);
+                mainDirectionHits = std::vector<qelambda::SHit>(hitsToAdd);
 
             selectedTracksList.push_back(track);
         }
 
-        std::vector<SLinearCluster> freeTrackList;
+        std::vector<qelambda::SLinearCluster> freeTrackList;
         for (size_t k = 0; k < trackClusterList.size(); ++k) {
             if (k == maxIndex) continue;
-            for (SLinearCluster& track : trackClusterList[k]) {
+            for (qelambda::SLinearCluster& track : trackClusterList[k]) {
                 freeTracksList.push_back(track);
             }
         }
 
-        SLinearCluster mainDirection(mainDirectionHits);
+        qelambda::SLinearCluster mainDirection(mainDirectionHits);
 
         return mainDirection;
     }
 
 
-    SLinearCluster GetMainDirectionLongest(std::vector<std::vector<SLinearCluster>> trackClusterList, std::vector<SLinearCluster> & selectedTracksList, std::vector<SLinearCluster> & freeTracksList, int minHits) {
+    qelambda::SLinearCluster GetMainDirectionLongest(std::vector<std::vector<qelambda::SLinearCluster>> trackClusterList, std::vector<qelambda::SLinearCluster> & selectedTracksList, std::vector<qelambda::SLinearCluster> & freeTracksList, int minHits) {
         
         size_t maxIndex = 0;
         double maxTrackLength = 0.0;
 
         for (size_t k = 0; k < trackClusterList.size(); ++k) {
             int nhits = 0;
-            for(SLinearCluster track : trackClusterList[k]) {
+            for(qelambda::SLinearCluster track : trackClusterList[k]) {
                 nhits += track.NHits();
             }
 
@@ -619,7 +619,7 @@ namespace TPCLinesDirectionUtils{
                 double yStart = 1e6;
                 double yEnd = -1e6;
 
-                for (SLinearCluster track : trackClusterList[k]) {
+                for (qelambda::SLinearCluster track : trackClusterList[k]) {
                     if (track.GetMinX() < xStart) {
                         xStart = track.GetMinX();
                     }
@@ -646,45 +646,45 @@ namespace TPCLinesDirectionUtils{
         selectedTracksList.clear();
         freeTracksList.clear();
 
-        std::vector<SHit> mainDirectionHits;
-        for (SLinearCluster & track : trackClusterList[maxIndex]) {
-            std::vector<SHit> hitsToAdd = track.GetHits();
+        std::vector<qelambda::SHit> mainDirectionHits;
+        for (qelambda::SLinearCluster & track : trackClusterList[maxIndex]) {
+            std::vector<qelambda::SHit> hitsToAdd = track.GetHits();
             if(!mainDirectionHits.empty())
                 mainDirectionHits.insert(mainDirectionHits.end(), hitsToAdd.begin(), hitsToAdd.end());
             else
-                mainDirectionHits = std::vector<SHit>(hitsToAdd);
+                mainDirectionHits = std::vector<qelambda::SHit>(hitsToAdd);
 
             selectedTracksList.push_back(track);
         }
 
-        std::vector<SLinearCluster> freeTrackList;
+        std::vector<qelambda::SLinearCluster> freeTrackList;
         for (size_t k = 0; k < trackClusterList.size(); ++k) {
             if (k == maxIndex) continue;
-            for (SLinearCluster& track : trackClusterList[k]) {
+            for (qelambda::SLinearCluster& track : trackClusterList[k]) {
                 freeTracksList.push_back(track);
             }
         }
 
-        SLinearCluster mainDirection(mainDirectionHits);
+        qelambda::SLinearCluster mainDirection(mainDirectionHits);
 
         return mainDirection;
     }
 
 
-    SLinearCluster GetMainDirectionDownstream(std::vector<std::vector<SLinearCluster>> trackClusterList, std::vector<SLinearCluster> & selectedTracksList, std::vector<SLinearCluster> & freeTracksList, int minHits) {
+    qelambda::SLinearCluster GetMainDirectionDownstream(std::vector<std::vector<qelambda::SLinearCluster>> trackClusterList, std::vector<qelambda::SLinearCluster> & selectedTracksList, std::vector<qelambda::SLinearCluster> & freeTracksList, int minHits) {
         
         size_t maxIndex = 0;
         double minXStart = 1e6;
 
         for (size_t k = 0; k < trackClusterList.size(); ++k) {
             int nhits = 0;
-            for (SLinearCluster track : trackClusterList[k]) {
+            for (qelambda::SLinearCluster track : trackClusterList[k]) {
                 nhits += track.NHits();
             }
 
             if (nhits > minHits) {
                 double xStart = 1e6;
-                for (SLinearCluster track : trackClusterList[k]) {
+                for (qelambda::SLinearCluster track : trackClusterList[k]) {
                     if (track.GetMinX() < xStart) {
                         xStart = track.GetMinX();
                     }
@@ -700,26 +700,26 @@ namespace TPCLinesDirectionUtils{
         selectedTracksList.clear();
         freeTracksList.clear();
 
-        std::vector<SHit> mainDirectionHits;
-        for (SLinearCluster & track : trackClusterList[maxIndex]) {
-            std::vector<SHit> hitsToAdd = track.GetHits();
+        std::vector<qelambda::SHit> mainDirectionHits;
+        for (qelambda::SLinearCluster & track : trackClusterList[maxIndex]) {
+            std::vector<qelambda::SHit> hitsToAdd = track.GetHits();
             if(!mainDirectionHits.empty())
                 mainDirectionHits.insert(mainDirectionHits.end(), hitsToAdd.begin(), hitsToAdd.end());
             else
-                mainDirectionHits = std::vector<SHit>(hitsToAdd);
+                mainDirectionHits = std::vector<qelambda::SHit>(hitsToAdd);
 
             selectedTracksList.push_back(track);
         }
 
-        std::vector<SLinearCluster> freeTrackList;
+        std::vector<qelambda::SLinearCluster> freeTrackList;
         for (size_t k = 0; k < trackClusterList.size(); ++k) {
             if (k == maxIndex) continue;
-            for (SLinearCluster& track : trackClusterList[k]) {
+            for (qelambda::SLinearCluster& track : trackClusterList[k]) {
                 freeTracksList.push_back(track);
             }
         }
 
-        SLinearCluster mainDirection(mainDirectionHits);
+        qelambda::SLinearCluster mainDirection(mainDirectionHits);
 
         return mainDirection;
     }

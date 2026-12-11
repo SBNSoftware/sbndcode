@@ -10,6 +10,7 @@
 
 #include "TPCSimpleLines.h"
 
+namespace qelambda{
 
 // Class functions for LineEquation class 
 LineEquation::LineEquation(float slope, float intercept, float goodness):
@@ -64,3 +65,5 @@ HoughLine::HoughLine(LineEquation line, float score, int nHits):
     fScore(score),
     fNHits(nHits)
 {}
+
+}

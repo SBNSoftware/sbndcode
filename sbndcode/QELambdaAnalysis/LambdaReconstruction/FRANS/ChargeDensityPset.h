@@ -7,6 +7,8 @@
 #ifndef SBND_CHARGEDENSITYPSET_H
 #define SBND_CHARGEDENSITYPSET_H
 
+namespace qelambda{
+
 struct FRANSPsetType {
   bool ApplyRawSmoothing;
   bool ApplySmoothing;
@@ -87,7 +89,7 @@ struct FRANSPsetType {
     std::cout << "OutputPath: " << OutputPath << std::endl;
   }
 };
-
+}
 
 
 #endif

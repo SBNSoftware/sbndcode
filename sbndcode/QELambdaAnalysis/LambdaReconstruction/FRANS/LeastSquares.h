@@ -1,5 +1,6 @@
 #include <vector>
 
+namespace qelambda{
 
 template <typename T , typename M>
 void estimate_coef(std::vector<T> indep_var, std::vector<T> dep_var, M &a1, M &a0, double &r, M &a1err)
@@ -83,3 +84,5 @@ class Linear_Regression
 
 
 };
+
+}

@@ -10,6 +10,9 @@
 
 #include "TPCLinesPCA.h"
 
+
+namespace qelambda{
+
 double mean(const std::vector<SHit>& data, double (SHit::*attribute)() const) {
     double sum = 0.0;
     for (const SHit& s : data) {
@@ -238,4 +241,5 @@ LineEquation TPCLinesPCA::PerformPCA2DThreshold(std::vector<SHit> &hitList, floa
     points.resize(static_cast<size_t>(th * points.size()));
 
     return PerformPCA2D(points);
+}
 }

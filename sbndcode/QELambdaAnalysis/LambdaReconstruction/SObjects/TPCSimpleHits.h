@@ -19,6 +19,8 @@
 #include <vector>
 #include <cmath>
 
+namespace qelambda{
+
 class SPoint {
     private:
         float fX;
@@ -113,6 +115,6 @@ class SHit {
         // Overload cout
         friend std::ostream& operator<<(std::ostream& out, SHit const& h);
 };
-
+}
 
 #endif // TPC_SIMPLE_HITS_H

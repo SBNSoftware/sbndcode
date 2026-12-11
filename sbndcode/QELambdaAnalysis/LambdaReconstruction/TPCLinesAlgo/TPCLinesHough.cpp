@@ -10,6 +10,8 @@
 
 #include "TPCLinesHough.h"
 
+namespace qelambda{
+
 // Constructor
 TPCLinesHough::TPCLinesHough(HoughAlgorithmPsetType tpcLinesHoughPset):
     fTPCLinesHoughPset(tpcLinesHoughPset)
@@ -207,4 +209,5 @@ HoughLine TPCLinesHough::GetBestHoughLine(std::vector<SHit> hitList, SVertex ver
 
 
     return bestHoughLine;
+}
 }

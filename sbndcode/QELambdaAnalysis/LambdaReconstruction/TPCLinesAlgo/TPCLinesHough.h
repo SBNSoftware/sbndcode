@@ -21,6 +21,7 @@
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleLines.h"
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/TPCLinesAlgo/TPCLinesParameters.h"
 
+namespace qelambda{
 
 class TPCLinesHough {
     private:
@@ -47,5 +48,7 @@ class TPCLinesHough {
         HoughLine GetBestHoughLine(std::vector<SHit> hitList, SVertex vertex);
         
 };
+
+}
 
 #endif // TPC_SIMPLE_LINES_H

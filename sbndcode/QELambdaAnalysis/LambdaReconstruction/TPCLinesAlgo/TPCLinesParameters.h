@@ -26,6 +26,8 @@
 
 #include "sbndcode/QELambdaAnalysis/LambdaReconstruction/SObjects/TPCSimpleEvents.h"
 
+namespace qelambda{
+
 std::vector<TPad*> buildpadcanvas(int nx, int ny);
 
 struct TrackFinderAlgorithmPsetType {
@@ -350,5 +352,7 @@ struct TPCLinesAlgoPsetType{
 
 // Function to print the struct's values
 void printStruct(const TPCLinesAlgoPsetType&  );
+
+}
 
 #endif // TPC_LINES_PARAMETERS_H

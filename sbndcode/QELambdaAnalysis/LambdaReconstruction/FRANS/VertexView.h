@@ -1,6 +1,8 @@
 #ifndef SBND_FRANSVERTEXVIEW_H
 #define SBND_FRANSVERTEXVIEW_H
 
+namespace qelambda{
+
 struct VertexView{
   bool reco;
   bool status;
@@ -13,5 +15,7 @@ struct VertexView{
   int C;
   int TT;
 };
+
+}
 
 #endif
