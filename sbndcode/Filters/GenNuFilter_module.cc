@@ -42,7 +42,7 @@ namespace filt{
     fLepPDGs = pset.get<std::vector<int>>("LepPDGs");
     fCC = pset.get<bool>("CC");
     fNC = pset.get<bool>("NC");
-    fKeepEta = pset.get<bool>("KeepEta");
+    fKeepEta = pset.get<bool>("KeepEta", false);
   }
 
 
