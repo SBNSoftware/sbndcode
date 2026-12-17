@@ -1,0 +1,30 @@
+# File: reco2_data_noelifetimedb.fcl
+#
+# Gen. 2 reco2_data.fcl for data runs without the electron lifetime calibration
+# database (tpc_elifetime). This is intended for first-pass processing of the
+# pre-trigger data (before run 18250) until the electron lifetime database is
+# updated. 35 ms is used instead of database values.
+#
+# Changes compared with reco2_data.fcl:
+# - pandora(SCE)CaloData: drop NormalizeDriftSQLite and correct for the
+#   lifetime in CalorimetryAlg with the DetectorProperties lifetime (35 ms)
+# - lightcaloSCE: use the DetectorProperties lifetime instead of the DB
+# - blipreco / blipana: disabled. BlipRecoAlg always queries the DB for data
+#   and has no way to disable it. CAFMaker treats blips as optional.
+
+#include "reco2_data.fcl"
+
+services.DetectorPropertiesService.Electronlifetime: 35000 # us
+
+physics.producers.pandoraCaloData.NormTools: [ @local::yznorm_hist_data ]
+physics.producers.pandoraCaloData.CaloAlg.CaloDoLifeTimeCorrection: true
+physics.producers.pandoraSCECaloData.NormTools: [ @local::yznorm_hist_data ]
+physics.producers.pandoraSCECaloData.CaloAlg.CaloDoLifeTimeCorrection: true
+
+physics.producers.lightcaloSCE.UseELifetimeDB: false
+
+# Replace blipreco with a no-op filter under the same label, otherwise we would
+# have to write out the full reco2 trigger path minus one module
+physics.producers.blipreco: @erase
+physics.filters.blipreco: { module_type: "Prescaler" prescaleFactor: 1 prescaleOffset: 0 }
+physics.ana: [ caloskim, pmtskim, crtana ]   # remove blipana
