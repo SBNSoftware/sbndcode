@@ -1,0 +1,16 @@
+#
+# reco2 for the DENT chain started from a scrubbed CV reco1 file.
+#
+# blipreco/blipana hard-code the process names "G4" and "DetSim" in their
+# truth inputs (blipreco_configs.fcl).  In this chain the deposits and
+# SimChannels come from G4DENT / DetSimDENT, so use the most recent products.
+#
+
+#include "standard_reco2_sbnd_cathodefilt.fcl"
+
+process_name: Reco2DENT
+
+physics.producers.blipreco.BlipAlg.SimEDepProducer: "ionandscint:priorSCE"
+physics.producers.blipreco.BlipAlg.SimChanProducer: "simtpc2d:simpleSC"
+physics.analyzers.blipana.BlipAlg.SimEDepProducer:  "ionandscint:priorSCE"
+physics.analyzers.blipana.BlipAlg.SimChanProducer:  "simtpc2d:simpleSC"

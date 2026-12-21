@@ -1,0 +1,45 @@
+# Scrub a standard (CV) reco1 file so the DENT (cathode-filter) detector
+# variation can be re-run from it, starting at the g4 stage with
+# standard_g4_sbnd_cathodefilt_from_reco1.fcl.
+#
+# * DENT changes ionandscint (cathode filter + data-driven SCE map), so
+#   everything from ionandscint onward has to be redone: pdfastsim, all of
+#   DetSim and all of Reco1 are dropped.
+# * opdaq collects *every* SimPhotonsLite in the event, so the CV pdfastsim
+#   photons MUST be dropped or they would be double counted.
+# * G4 products that DENT does not change are kept (mcreco, genericcrt,
+#   ionandscintout/pdfastsimout); their inputs are no longer on a reco1 file.
+# * ionandscint:priorSCE is kept: it is the input of the DENT g4 stage.
+#
+# Author Linyan Wan (lwan@fnal.gov)
+
+#include "rootoutput_sbnd.fcl"
+#include "sam_sbnd.fcl"
+
+process_name: ScrubDENT
+
+source:
+{
+  module_type:   RootInput
+  inputCommands: [ "keep *_*_*_*",
+                   "drop *_pdfastsim_*_G4",
+                   "drop *_ionandscint__G4",
+                   "drop *_*_*_DetSim",
+                   "drop *_*_*_WCLS",
+                   "drop *_*_*_Reco1" ]
+}
+
+outputs:
+{
+  out1:
+  {
+    @table::sbnd_rootoutput
+    dataTier: "simulated"
+  }
+}
+
+physics:
+{
+  stream1:   [ out1 ]
+  end_paths: [ stream1 ]
+}

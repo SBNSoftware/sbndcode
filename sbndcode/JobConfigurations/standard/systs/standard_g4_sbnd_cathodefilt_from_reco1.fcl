@@ -1,0 +1,46 @@
+#
+# DENT g4 stage starting from a scrubbed CV reco1 file
+# (scrub_reco1_for_cathodefilt.fcl) instead of the gen-stage output.
+#
+# Same physics as standard_g4_rockbox_sbnd_cathodefilt.fcl, but the
+# largeant:LArG4DetectorServicevolTPCActive deposits are dropped by
+# detsim_drops, so the cathode filter reads ionandscint:priorSCE from the CV
+# G4 pass instead.  That collection has the same Energy / Start / End / T /
+# TrackID / PdgCode / OrigTrackID as the largeant deposits (un-shifted
+# positions), and IonAndScint recomputes NumElectrons / NumPhotons itself.
+#
+# Only modules whose output DENT changes are run, plus simplemerge and
+# sedlite, which reco1 drops (sbnd_reco1_ml_drops) but reco1's supera needs.
+# mcreco, genericcrt and ionandscintout/pdfastsimout come from the CV G4 pass.
+#
+# The process name must differ from "G4": art refuses a process name that
+# is already in the input file's process history.
+#
+
+#include "standard_g4_rockbox_sbnd_cathodefilt.fcl"
+
+process_name: G4DENT
+
+physics.producers.cathodefiltered.SimEnergyDepositLabels: [ "ionandscint:priorSCE:G4" ]
+
+# Same configuration as the rockbox gen stage; largeant and largeantdropped
+# MCParticles are still on the file.
+physics.producers.simplemerge.InputSourcesLabels: [ "largeant", "largeantdropped" ]
+
+# The gen-based DENT chain builds sedlite from the *unfiltered* largeant
+# TPC-active deposits; ionandscint:priorSCE:G4 is the identical collection.
+physics.producers.sedlite.SimEnergyDepositLabel: "ionandscint:priorSCE:G4"
+
+physics.simulate: [ rns
+                  , simplemerge
+                  , sedlite
+                  , cathodefiltered
+                  , ionandscint
+                  , pdfastsim
+                  ]
+
+# Drop the CV priorSCE deposits so only the DENT ones go downstream.
+outputs.out1.outputCommands: [ "keep *_*_*_*"
+                             , "drop sim::OpDetBacktrackerRecords_*_*_*"
+                             , "drop sim::SimEnergyDeposits_ionandscint_priorSCE_G4"
+                             ]
