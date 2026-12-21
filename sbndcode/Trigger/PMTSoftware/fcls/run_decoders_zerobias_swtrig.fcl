@@ -1,0 +1,42 @@
+# File:    run_decoders_zerobias_swtrig.fcl
+# Purpose: Single fhicl covering POT, metric producer, decoding, and filtering
+#          for zero bias data.
+# Input:   raw zero bias files
+# 
+# Notes:
+# - sbndbnbzerobiasinfo and pmtmetricbnbzero run before the filter, so the
+#   subrun POT counts all spills, including the events rejected by the filter.
+# - The software trigger metric is recomputed with this release's
+#   PMTMetricProducer and written under the pmtmetricbnbzero label which is used
+#   by CAFMaker. This bypasses the pre-trigger data's own metric producer product
+#   made with an older version and a different label
+
+#include "pmtmetricproducer.fcl"
+#include "metricfilter.fcl"
+#include "sbndbnbdefaults.fcl"
+#include "run_decoders_job.fcl"
+
+process_name: DECODESWTRIG
+
+services.IFBeam: {}
+
+physics.producers.sbndbnbzerobiasinfo: @local::sbndbnbspillinfo
+physics.producers.sbndbnbzerobiasinfo.module_type: "SBNDBNBZEROBIASRetriever"
+
+physics.producers.pmtmetricbnbzero: @local::pmtmetricproducer
+physics.producers.pmtmetricbnbzero.MetricInstanceLabel: ""
+
+physics.filters.swtrigfilter: @local::metricfilter_sbnd
+physics.filters.swtrigfilter.metric_module_labels: [ "pmtmetricbnbzero" ]
+physics.filters.swtrigfilter.metric_instance_name: ""
+physics.filters.swtrigfilter.pe_thresh: 30   # keep flash_peakpe > 30 PE
+physics.filters.swtrigfilter.time_min: -1e9  # no peak-time requirement
+physics.filters.swtrigfilter.time_max:  1e9
+
+physics.dropchoppy: [ sbndbnbzerobiasinfo, pmtmetricbnbzero, swtrigfilter,
+                      @sequence::physics.dropchoppy ]
+physics.savechoppy: [ sbndbnbzerobiasinfo, pmtmetricbnbzero, swtrigfilter,
+                      @sequence::physics.savechoppy ]
+
+outputs.out1.fileName: "%ifb_decoded-swtrig.root"
+outputs.out2.fileName: "%ifb_decoded-swtrig-choppy.root"
