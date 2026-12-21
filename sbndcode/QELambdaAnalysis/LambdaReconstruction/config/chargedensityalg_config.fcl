@@ -18,7 +18,7 @@ ChargeDensityAlg:
     CalculateScore: true
     UseAlpha: false
     UseIota: true
-    TMVAFilename: "FRANSSelectionTMVA_BDT_ViewCWithWidth_Iota.weights.xml"
+    TMVAFilename: "SBNDqelamba/FRANSSelectionTMVA_BDT_ViewCWithWidth_Iota.weights.xml"
     OutputPath: "OutputLambdaAna"
     Verbose: 0
 }
