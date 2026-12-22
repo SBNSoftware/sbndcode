@@ -43,6 +43,10 @@ sbnd_digipmt_alg:
   PMTCoatedVISEff_tpc1:       0.026      #PMT coated detection efficiency for reflected (VIS) light
   PMTUncoatedEff_tpc1:        0.0357      #PMT uncoated detection efficiency
 
+  TimeTPBfunc: "[0]*TMath::Exp(-x/[1])/[1] + [2]*TMath::Exp(-x/[3])/[3] + [4]*TMath::Exp(-x/[5])/[5] + [6]*TMath::Exp(-x/[7])/[7]"
+  TimeTPBParams : [0.6, 5.0, 0.3, 49, 0.08, 3550, 0.02, 309] #values from physrevc.91.035503 (2015).
+
+
   # Simulate gain fluctuations
   # (comment-out to skip gain fluctuations simulation)
   GainFluctuationsParams: @local::GaussianGainFluctuations

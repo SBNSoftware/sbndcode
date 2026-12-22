@@ -50,6 +50,7 @@
 #include "TKey.h"
 #include "TH1.h"
 #include "TH1D.h"
+#include "TF1.h"
 
 namespace opdet {
 
@@ -82,6 +83,9 @@ namespace opdet {
       fhicl::ParameterSet GainFluctuationsParams;
       bool SimulateNonLinearity; //Fluctuate PMT gain
       bool UseDataNoise;
+      std::string TimeTPBfunc;
+      std::vector<double> TimeTPBParams;
+
       fhicl::ParameterSet NonLinearityParams;
       
       fhicl::ParameterSet HDOpticalWaveformParams;
@@ -149,6 +153,8 @@ namespace opdet {
     int fADCSaturation;
     bool fUseDataNoise;
     std::string fOpDetNoiseFile;
+    std::string fTimeTPBfunc;
+    std::vector<double> fTimeTPBParams;
 
     double sigma1;
     double sigma2;
@@ -162,7 +168,7 @@ namespace opdet {
     CLHEP::RandPoissonQ fPoissonQGen;
     CLHEP::RandGaussQ fGaussQGen;
     CLHEP::RandExponential fExponentialGen;
-    std::unique_ptr<CLHEP::RandGeneral> fTimeTPB; // histogram for getting the TPB emission time for coated PMTs
+    TF1 fTimeTPB;      
 
     //PMTCalibrationDatabase service
     sbndDB::PMTCalibrationDatabase const* fPMTCalibrationDatabaseService;
@@ -333,6 +339,16 @@ namespace opdet {
       fhicl::Atom<bool> UseDataNoise {
         Name("UseDataNoise"),
         Comment("Use data noise from file")
+      };
+
+      fhicl::Atom<std::string> TimeTPBfunc{
+        Name("TimeTPBfunc"),
+        Comment("Function used for TPB emission time distribution")
+      };
+
+      fhicl::Sequence<double> TimeTPBParams{
+        Name("TimeTPBParams"),
+        Comment("Parameters to be used for TPB emission time distribution")
       };
 
       fhicl::Atom<std::string> OpDetNoiseFile {

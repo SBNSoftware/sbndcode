@@ -19,6 +19,8 @@ namespace opdet {
       //  , fSinglePEmodel(fParams.SinglePEmodel)
     , fUseDataNoise(fParams.UseDataNoise)
     , fOpDetNoiseFile(fParams.OpDetNoiseFile)
+    , fTimeTPBfunc(fParams.TimeTPBfunc)
+    , fTimeTPBParams(fParams.TimeTPBParams)
     , fEngine(fParams.engine)
     , fFlatGen(*fEngine)
     , fPoissonQGen(*fEngine)
@@ -53,12 +55,13 @@ namespace opdet {
     TFile* file = TFile::Open(fname.c_str(), "READ");
 
     // TPB emission time histogram for pmt_coated histogram
-    std::vector<double>* timeTPB_p;
-    file->GetObject("timeTPB", timeTPB_p);
-    fTimeTPB = std::make_unique<CLHEP::RandGeneral>
-      (*fEngine, timeTPB_p->data(), timeTPB_p->size());
-      
-      // PMT calibration database service
+    fTimeTPB = TF1("fTimeTPB", fTimeTPBfunc.c_str(), 0., 10000.0);
+    for(size_t k=0; k<fTimeTPBParams.size(); k++)
+    {
+      fTimeTPB.SetParameter(k, fTimeTPBParams[k]);
+    }
+    fTimeTPB.SetNpx(10000); // Increase number of bins for random sampling
+    // PMT calibration database service
     fPMTCalibrationDatabaseService = lar::providerFrom<sbndDB::IPMTCalibrationDatabaseService const>();
     fPMTHDOpticalWaveformsPtr = art::make_tool<opdet::HDOpticalWaveform>(fParams.HDOpticalWaveformParams);
     int NOpChannels = fWireReadout.NOpChannels();
@@ -245,7 +248,7 @@ namespace opdet {
     for(size_t i = 0; i < simphotons.size(); i++) { //simphotons is here reflected light. To be added for all PMTs
       if(fFlatGen.fire(1.0) < _PMTUncoatedEff) {
         if(fParams.TTS > 0.0) ttsTime = Transittimespread(fParams.TTS);
-        ttpb = fTimeTPB->fire(); //for including TPB emission time
+        ttpb = fTimeTPB.GetRandom(); //for including TPB emission time
 
         //photon time in ns (w.r.t. the waveform start time a.k.a t_min)
         tphoton = ttsTime + simphotons[i].Time - t_min + ttpb + fParams.CableTime;
@@ -305,7 +308,7 @@ namespace opdet {
     for(size_t j = 0; j < auxphotons.size(); j++) { //auxphotons is direct light
       if(fFlatGen.fire(1.0) < _PMTCoatedVUVEff) {
         if(fParams.TTS > 0.0) ttsTime = Transittimespread(fParams.TTS); //implementing transit time spread
-        ttpb = fTimeTPB->fire(); //for including TPB emission time
+        ttpb = fTimeTPB.GetRandom(); //for including TPB emission time
 
         //photon time in ns (w.r.t. the waveform start time a.k.a t_min)
         tphoton = ttsTime + auxphotons[j].Time - t_min + ttpb + fParams.CableTime;
@@ -322,7 +325,7 @@ namespace opdet {
     for(size_t j = 0; j < auxphotons.size(); j++) { //auxphotons is now reflected light
       if(fFlatGen.fire(1.0) < _PMTCoatedVISEff) {
         if(fParams.TTS > 0.0) ttsTime = Transittimespread(fParams.TTS); //implementing transit time spread
-        ttpb = fTimeTPB->fire(); //for including TPB emission time
+        ttpb = fTimeTPB.GetRandom(); //for including TPB emission time
 
         //photon time in ns (w.r.t. the waveform start time a.k.a t_min)
         tphoton = ttsTime + auxphotons[j].Time - t_min + ttpb + fParams.CableTime;
@@ -382,7 +385,7 @@ namespace opdet {
       accepted_photons = fPoissonQGen.fire(mean_photons);
       for(size_t i = 0; i < accepted_photons; i++) {
         if(fParams.TTS > 0.0) ttsTime = Transittimespread(fParams.TTS); //implementing transit time spread
-        ttpb = fTimeTPB->fire(); // TPB emission time (cathode foils)
+        ttpb = fTimeTPB.GetRandom(); // TPB emission time (cathode foils)
 
         //photon time in ns (w.r.t. the waveform start time a.k.a t_min)
         tphoton = ttsTime + reflectedPhotons.first - t_min + ttpb + fParams.CableTime;
@@ -443,7 +446,7 @@ namespace opdet {
         accepted_photons = fPoissonQGen.fire(mean_photons);
         for(size_t i = 0; i < accepted_photons; i++) {
           if(fParams.TTS > 0.0) ttsTime = Transittimespread(fParams.TTS); //implementing transit time spread
-          ttpb = fTimeTPB->fire(); // TPB emission time (PMT coating)
+          ttpb = fTimeTPB.GetRandom(); // TPB emission time (PMT coating)
 
           //photon time in ns (w.r.t. the waveform start time a.k.a t_min)
           tphoton = ttsTime + directPhotons.first - t_min + ttpb + fParams.CableTime;
@@ -464,7 +467,7 @@ namespace opdet {
         accepted_photons = fPoissonQGen.fire(mean_photons);
         for(size_t i = 0; i < accepted_photons; i++) {
           if(fParams.TTS > 0.0) ttsTime = Transittimespread(fParams.TTS); //implementing transit time spread
-          ttpb = fTimeTPB->fire(); // TPB emission time (in the cathode foils)
+          ttpb = fTimeTPB.GetRandom(); // TPB emission time (in the cathode foils)
           
           //photon time in ns (w.r.t. the waveform start time a.k.a t_min)
           tphoton = ttsTime + reflectedPhotons.first - t_min + ttpb + fParams.CableTime;
@@ -654,7 +657,6 @@ namespace opdet {
     }
   }
 
-
   // TODO: this function is not being used anywhere! ~icaza
   double DigiPMTSBNDAlg::FindMinimumTime(
     sim::SimPhotons const& simphotons,
@@ -751,6 +753,8 @@ namespace opdet {
     fBaseConfig.PMTDataFile              = config.pmtDataFile();
     fBaseConfig.UseDataNoise             = config.UseDataNoise();
     fBaseConfig.OpDetNoiseFile           = config.OpDetNoiseFile();
+    fBaseConfig.TimeTPBfunc              = config.TimeTPBfunc();
+    fBaseConfig.TimeTPBParams            = config.TimeTPBParams();
     fBaseConfig.MakeGainFluctuations = config.gainFluctuationsParams.get_if_present(fBaseConfig.GainFluctuationsParams);
     fBaseConfig.SimulateNonLinearity = config.nonLinearityParams.get_if_present(fBaseConfig.NonLinearityParams);
     config.hdOpticalWaveformParams.get_if_present(fBaseConfig.HDOpticalWaveformParams);
